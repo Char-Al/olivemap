@@ -54,7 +54,7 @@ Mode **hors-ligne** (service worker `sw.js`, cache `olivemap-v32`) :
 - Connexion par **identifiant (pseudo) + mot de passe** — pas d'email affiché. Le pseudo est mappé en interne vers le compte système Supabase `pseudo@olivemap.claret`. Le mot de passe n'est jamais stocké en clair (bcrypt + sel, côté Supabase).
 - Voir les **demandes en attente**, **valider** ✅ ou **rejeter** 🗑️ en un clic
 - Les demandes en attente apparaissent aussi **directement sur la carte** pour les admins connectés : point **en pointillés et translucide**, popup marquée « ⏳ En attente » avec boutons **Valider/Rejeter** directement dans le popup (invisibles pour les visiteurs, filtre RLS)
-- **Édition complète depuis la popup** (admins) : bouton « ✏️ Modifier » (formulaire pré-rempli : tous les champs + jour de cueillette), « ⏳ Dévalider » (remet l’arbre en attente) et « 🗑 Supprimer » — protégé par la RLS côté base
+- **Édition complète depuis la popup** (admins) : bouton « ✏️ Modifier » (formulaire pré-rempli : tous les champs + jour de cueillette), « ⏳ Remettre en attente » et « 🗑 Supprimer » — protégé par la RLS côté base
 - **Tableau récapitulatif de tous les arbres** en base (nom, propriétaire, rendement, espèce, jour, statut) avec actions rapides : valider/dévalider, supprimer
 - **Gérer les administrateurs** : ajouter un pseudo (`＋`) ou en retirer — le premier admin doit néanmoins être inséré à la main : dans le SQL Editor, décommente la section 7 de `supabase.sql` avec ton pseudo (sous la forme du compte système) :
 
@@ -137,7 +137,7 @@ Les **jours de cueillette** sont créés par les admins (autant que nécessaire,
 - **Partage** : bouton 🔗 Partager l'arbre dans le popup → lien direct `?arbre=<id>` qui ouvre la carte centrée sur l'arbre ; bouton 🧭 Itinéraire → navigation Google Maps.
 - **Points logistiques** (table dédiée `pois`, indépendante des arbres) : dans le panneau admin, choisis un type (eau 💧, WC 🚻, parking 🚗, accueil 🏠, pesée ⚖️) puis « 📍 Placer sur la carte » et clique à l'endroit voulu ; suppression par la liste ou le popup.
 - **Suivi d'avancement** : dans le popup admin, ✔️ Ramassé / ↩️ À ramasser fait tourner les compteurs des boutons Jour (4/7) ; les arbres faits ont un anneau vert.
-- **Pas de cueillette cette année** : dans le popup admin, 🚫 « Pas cette année » met l'arbre au repos (malade, réserve ou accord privé) — anneau orange sur le marqueur, 🚫 dans le tooltip et le popup, colonne `pas_cueillette` en base. L'arbre est **exclu du filtre 🚮 À ramasser**, de la **feuille de cueillette imprimable** et du **compte de matériel manquant** des résumés de jour ; le bouton devient « ✅ Reprise cueillette » pour revenir en arrière.
+- **Pas de cueillette cette année** : dans le popup admin, 🚫 « Pas cette année » met l'arbre au repos (malade, réserve ou accord privé) — anneau orange sur le marqueur, 🚫 dans le tooltip et le popup, colonne `pas_cueillette` en base. L'arbre est **exclu du filtre 🚮 À ramasser**, de la **feuille de cueillette imprimable** et du **compte de matériel manquant** des résumés de jour ; le bouton devient « ✅ Reprise de la cueillette » pour revenir en arrière.
 - **Jour J** : quand la date d'un jour correspond à aujourd'hui, le filtre de ce jour s'active tout seul au chargement (📢 toast).
 - **Feuille d'équipe imprimable** : un bouton 🖨️ par jour dans le panneau admin → liste imprimable des arbres, matériel et volontaires, avec cases à cocher papier.
 
