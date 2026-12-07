@@ -115,7 +115,7 @@ function popupHtml(props, coords) {
   if (props.statut === 'attente') rows.push(['Validation', '\u23f3 En attente \u2014 visible des admins uniquement']);
   if (props.type || props.production) {
     rows.push([
-      'Statut',
+      'Propriétaire',
       `${props.type ? ownerBadge(props.type) : ''}` +
       `${props.type && props.production ? ' ' : ''}` +
       `${props.production ? productionDots(props.production) : ''}`,
