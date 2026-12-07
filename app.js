@@ -103,7 +103,7 @@ function ownerBadge(type) {
 function popupHtml(props, coords) {
   const rows = [];
   const actPending = props.statut === 'attente' && isAdminUser;
-  const adminRow = (isAdminUser && props.id) ? `<div class="popup-actions"><button class="mini edit" data-act="edit">✏️ Modifier</button>${props.statut === 'valide' ? `<button class="mini edit" data-act="done">${props.ramasse ? '↩️ À faire' : '✔️ Ramassé'}</button>${props.pas_cueillette ? '<button class="mini edit" data-act="reprise">✅ Reprise cueillette</button>' : '<button class="mini no" data-act="nopick">🚫 Pas cette année</button>'}<button class="mini edit" data-act="unval">⏳ Dévalider</button><button class="mini no" data-act="del">🗑 Supprimer</button>` : ''}</div>` : '';
+  const adminRow = (isAdminUser && props.id) ? `<div class="popup-actions"><button class="mini edit" data-act="edit">✏️ Modifier</button>${props.statut === 'valide' ? `<button class="mini edit" data-act="done">${props.ramasse ? '↩️ À ramasser' : '✔️ Ramassé'}</button>${props.pas_cueillette ? '<button class="mini edit" data-act="reprise">✅ Reprise cueillette</button>' : '<button class="mini no" data-act="nopick">🚫 Pas cette année</button>'}<button class="mini edit" data-act="unval">⏳ Dévalider</button><button class="mini no" data-act="del">🗑 Supprimer</button>` : ''}</div>` : '';
   const geoLink = coords
     ? `<a class="mini edit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${coords[1]},${coords[0]}">🧭 Itinéraire</a>`
     : '';
