@@ -14,13 +14,23 @@
   <title>Olivemap</title>
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=71" />
+  <link rel="stylesheet" href="styles.css?v=72" />
 </head>
 <body>
 
-  <div id="map"></div>
+  <main id="map-wrap">
+    <div id="map"></div>
+  <div class="intro-card" id="intro-card" style="display:none">
+    <div class="intro-emoji">🫒</div>
+    <p>Bienvenue sur <b>Olivemap</b> — la carte des oliviers de Claret pour organiser la cueillette collective.</p>
+    <p class="intro-beta">🚧 Version en développement — les arbres affichés sont des données de test ; les dates et les inscriptions sont à titre d’essai.</p>
+    <p>Clique sur un arbre pour voir ses infos, son jour de cueillette et t'inscrire.</p>
+    <p><b>Appuie longuement sur la carte</b> à un endroit vide pour proposer un nouvel arbre.</p>
+    <button class="btn" id="btn-intro-ok" type="button">👍 J'ai compris</button>
+  </div>
+  <div class="add-badge" id="add-badge">Cliquez sur la carte pour choisir l'emplacement — annuler</div>  <div class="toast" id="toast"></div>  </main>
 
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand"><span class="dot">●</span><span class="title">Olivemap</span></div>
     <div class="controls">
       <button id="btn-filter-open" class="btn" title="Ne montrer que les arbres pas encore ramassés">🚚 À ramasser</button>
@@ -32,18 +42,11 @@
       <button id="btn-poi" class="btn" title="Placer un point logistique (admins)" style="display:none">📌</button>
       <button id="btn-admin" class="btn" title="Espace admin">👑</button>
     </div>
-  </div>
+  </header>
+
+  <div class="event-banner" id="event-banner" style="display:none"></div>
 
   <button class="pending-alert" id="pending-alert" style="display:none" title="Ouvrir les demandes en attente"></button>
-  <div class="event-banner" id="event-banner" style="display:none"></div>
-  <div class="intro-card" id="intro-card" style="display:none">
-    <div class="intro-emoji">🫒</div>
-    <p>Bienvenue sur <b>Olivemap</b> — la carte des oliviers de Claret pour organiser la cueillette collective.</p>
-    <p class="intro-beta">🚧 Version en développement — les arbres affichés sont des données de test ; les dates et les inscriptions sont à titre d’essai.</p>
-    <p>Clique sur un arbre pour voir ses infos, son jour de cueillette et t'inscrire.</p>
-    <p><b>Appuie longuement sur la carte</b> à un endroit vide pour proposer un nouvel arbre.</p>
-    <button class="btn" id="btn-intro-ok" type="button">👍 J'ai compris</button>
-  </div>
   <div class="overlay-widgets">
     <div class="overlay-widgets-inner" id="widgets-inner">
       <div class="weather" id="weather" style="display:none"></div>
@@ -60,8 +63,13 @@
       <div id="legend-poi" class="legend-toggle active" style="display:none" title="Afficher / masquer les points logistiques"><span class="swatch-poi">📍</span>Logistique</div>
     </div>
   </div>
-  <div class="add-badge" id="add-badge">Cliquez sur la carte pour choisir l'emplacement — annuler</div>
-  <div class="toast" id="toast"></div>
+
+
+  <footer id="app-footer">
+    <button id="footer-bar" type="button"></button>
+    <div id="footer-panel"></div>
+  </footer>
+
   <div id="print-sheet" style="display:none"></div>
 
   <div class="modal-overlay" id="modal-overlay">
@@ -239,7 +247,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="app.js?v=71"></script>
+  <script src="app.js?v=72"></script>
 
 </body>
 </html>

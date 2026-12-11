@@ -1204,6 +1204,17 @@ document.getElementById('widgets-toggle').addEventListener('click', () => {
 
 setWidgetsVisible(localStorage.getItem('olivemap_widgets') !== '0');
 setLegendFolded(localStorage.getItem('olivemap_legend') === '1');
+const appFooter = document.getElementById('app-footer');
+function setFooterOpen(v) {
+  if (!appFooter) return;
+  appFooter.classList.toggle('open', v);
+  const fb = document.getElementById('footer-bar');
+  if (fb) fb.textContent = (v ? '\u25be' : '\u25b4') + ' Jours \u00b7 L\u00e9gende';
+  localStorage.setItem('olivemap_footer', v ? '1' : '0');
+}
+if (appFooter) appFooter.querySelector('#footer-bar').addEventListener('click', () => setFooterOpen(!appFooter.classList.contains('open')));
+setFooterOpen(localStorage.getItem('olivemap_footer') === '1');
+
 document.getElementById('btn-share').addEventListener('click', shareMap);
 
 document.getElementById('btn-share-wa').addEventListener('click', () => {
