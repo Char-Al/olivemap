@@ -149,6 +149,10 @@ const DEFAULT_VIEW = { center: [latitude, longitude], zoom: 15 };
 
 Si tu ne touches à rien d'autre, la carte se recadre automatiquement sur tes points au chargement.
 
+## ❓ Aide dans l'app
+
+Le bouton ❓ Aide de la barre du haut ouvre une FAQ intégrée (modal `#step-help`) qui répond aux questions courantes : c'est quoi Olivemap, comment s'inscrire à une cueillette, signification des couleurs et des anneaux, comment proposer un arbre, installation sur l'écran d'accueil, fonctionnement hors-ligne, données personnelles. Le contenu est dans l'index (aucune page externe), donc inclus dans le cache hors-ligne du service worker.
+
 ## 🛠️ Stack
 
 HTML (`index.html`) / CSS (`styles.css`) / JS (`app.js`) vanilla + [Leaflet](https://leafletjs.com/) (CDN) + tuiles OpenStreetMap. Aucun build, aucune dépendance à installer, aucune clé API.

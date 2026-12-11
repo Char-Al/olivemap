@@ -14,7 +14,7 @@
   <title>Olivemap</title>
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=85" />
+  <link rel="stylesheet" href="styles.css?v=86" />
 </head>
 <body>
 
@@ -28,6 +28,7 @@
       <button id="btn-list" class="btn" title="Liste des arbres">📋 <span class="btn-label">Liste</span></button>
       <button id="btn-install" class="btn" title="Installer Olivemap sur ton appareil" style="display:none">📲 <span class="btn-label">Installer</span></button>
       <button id="btn-admin" class="btn" title="Espace admin">👑 <span class="btn-label">Admin</span><span id="pending-badge" class="pending-badge" style="display:none"></span></button>
+      <button id="btn-help" class="btn" title="Aide / FAQ">❓ <span class="btn-label">Aide</span></button>
     </div>
   </header>
 
@@ -179,6 +180,38 @@
         <div id="list-content"></div>
       </div>
 
+      <div class="step" id="step-help">
+        <h2>❓ Aide</h2>
+        <details>
+          <summary>C'est quoi Olivemap ?</summary>
+          <p>La carte des oliviers de Claret pour organiser la cueillette collective. Chaque point est un arbre : sa couleur dit à qui il appartient, son anneau s'il est ramassé ou au repos. Les points 🧰 sont la logistique (parking, échelles, caisses…).</p>
+        </details>
+        <details>
+          <summary>Comment m'inscrire à une cueillette ?</summary>
+          <p>Touche un arbre sur la carte, puis « 👥 Je viens » : indique ton pseudo, le nombre de personnes et ce que tu apportes (échelle, caisses, râteau, bâche). Les jours de cueillette sont indiqués en bas de l'écran (bouton « ▴ Jours »).</p>
+        </details>
+        <details>
+          <summary>Que signifient les couleurs ?</summary>
+          <p>Vert = particulier, bleu = mairie, pointillés = en attente de validation par les organisateurs. Anneau vert = ramassé, anneau orange = pas de cueillette cette année. Les anneaux ●●○ autour du point montrent la quantité d'olives (beaucoup / moyenne / peu).</p>
+        </details>
+        <details>
+          <summary>Comment proposer un arbre ?</summary>
+          <p>Appuie longuement sur la carte à l'endroit de l'arbre (ou utilise le bouton ➕ Proposer). Ta proposition sera vérifiée par les organisateurs avant d'apparaître pour tout le monde.</p>
+        </details>
+        <details>
+          <summary>Comment installer l'application ?</summary>
+          <p>Sur iPhone : Safari → bouton Partager → « Sur l'écran d'accueil ». Sur Android : Chrome → menu ⋮ → « Installer l'application » (ou le bouton 📲 de la barre du haut).</p>
+        </details>
+        <details>
+          <summary>Est-ce que ça marche sans réseau ?</summary>
+          <p>Oui : la carte et les arbres déjà chargés restent visibles hors-ligne. Par contre, pour s'inscrire ou voir les derniers changements, il faut du réseau.</p>
+        </details>
+        <details>
+          <summary>Que fait-on de mes données ?</summary>
+          <p>Aucun compte, aucune adresse : juste un pseudo que tu choisis, associé à tes inscriptions. Rien d'autre.</p>
+        </details>
+      </div>
+
       <div class="step" id="step-login">
         <h2>👑 Espace admin</h2>
         <p class="hint">Espace réservé aux organisateurs.</p>
@@ -242,7 +275,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="app.js?v=85"></script>
+  <script src="app.js?v=86"></script>
 
 </body>
 </html>

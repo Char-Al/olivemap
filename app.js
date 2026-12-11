@@ -603,7 +603,7 @@ function setFormMode(target) {
 }
 
 function showStep(name) {
-  ['form', 'choice', 'login', 'admin', 'poi', 'list'].forEach((s) => {
+  ['form', 'choice', 'login', 'admin', 'poi', 'list', 'help'].forEach((s) => {
     document.getElementById(`step-${s}`).classList.toggle('visible', s === name);
   });
   document.getElementById('modal-overlay').classList.add('visible');
@@ -1159,6 +1159,10 @@ document.getElementById('btn-share-wa').addEventListener('click', () => {
 document.getElementById('btn-list').addEventListener('click', () => {
   renderTreeView();
   showStep('list');
+});
+
+document.getElementById('btn-help').addEventListener('click', () => {
+  showStep('help');
 });
 
 document.getElementById('btn-share-copy').addEventListener('click', async () => {
