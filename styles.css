@@ -136,6 +136,21 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 #footer-panel { display: none; padding: 4px 12px 12px; }
 #app-footer.open #footer-panel { display: block; }
 
+.map-pill {
+  position: absolute; top: 8px; right: 12px; z-index: 1000;
+  background: var(--panel); color: var(--text-dim);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 7px 14px; font-size: 12px; cursor: pointer; outline: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  display: inline-flex; align-items: center; gap: 6px;
+  user-select: none; -webkit-user-select: none;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.map-pill:hover { background: var(--panel-2); border-color: var(--accent); }
+.map-pill:active { transform: scale(.96); }
+.map-pill.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+.map-pill:not(.active) { opacity: .65; text-decoration: line-through; }
+
 .map-round {
   position: absolute; left: 12px; bottom: 18px; z-index: 1000;
   width: 40px; height: 40px; border-radius: 50%;

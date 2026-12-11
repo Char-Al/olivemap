@@ -286,6 +286,8 @@ function updateLegendCounts() {
   const cm = document.getElementById('legend-mairie');
   if (cm) cm.innerHTML = '<span class="swatch" style="background:#4a8fc7"></span>Mairie (' + cnt('mairie') + ')';
   const lp = document.getElementById('legend-poi');
+  const mpt = document.getElementById('map-poi-toggle');
+  if (mpt) mpt.style.display = poiMarkers.length ? '' : 'none';
   if (lp) {
     lp.style.display = poiMarkers.length ? '' : 'none';
     lp.innerHTML = '<span class="swatch-poi">📍</span>Logistique (' + poiMarkers.length + ')';
@@ -366,12 +368,17 @@ document.getElementById('legend-mairie').addEventListener('click', () => {
   render();
 });
 let poiVisible = true;
-document.getElementById('legend-poi').addEventListener('click', () => {
+function togglePoi() {
   poiVisible = !poiVisible;
+  const mt = document.getElementById('map-poi-toggle');
+  if (mt) mt.classList.toggle('active', poiVisible);
   document.getElementById('legend-poi').classList.toggle('active', poiVisible);
   poiMarkers.forEach((m) => { if (poiVisible) m.addTo(map); else map.removeLayer(m); });
   render();
-});
+}
+document.getElementById('legend-poi').addEventListener('click', togglePoi);
+const mapPoiToggle = document.getElementById('map-poi-toggle');
+if (mapPoiToggle) mapPoiToggle.addEventListener('click', togglePoi);
 
 document.getElementById('btn-filter-open').addEventListener('click', () => {
   document.getElementById('btn-filter-open').classList.toggle('active');
