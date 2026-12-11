@@ -568,16 +568,6 @@ async function loadPoisAdmin() {
   });
 }
 
-document.getElementById('btn-poi').addEventListener('click', () => {
-  if (!isAdminUser) { toast('⛔ Réservé aux administrateurs.', false); return; }
-  fillPoiType();
-  placingPoi = true;
-  addBadge.classList.add('visible');
-  addBadge.textContent = '📌 Cliquez sur la carte pour placer le point logistique — annuler';
-  document.getElementById('map').style.cursor = 'crosshair';
-  toast('📌 Clique sur la carte pour placer un point logistique.', false);
-});
-
 document.getElementById('btn-poi-confirm').addEventListener('click', async () => {
   if (!pendingPoi) { hideModal(); return; }
   const t = document.getElementById('p-type').value;
@@ -870,8 +860,6 @@ async function refreshAdminState() {
   const b = document.getElementById('btn-admin');
   b.classList.toggle('active', isAdminUser);
   b.title = isAdminUser ? `Espace admin (${pseudoOf(currentEmail)})` : 'Espace admin';
-  const bp = document.getElementById('btn-poi');
-  if (bp) bp.style.display = isAdminUser ? '' : 'none';
   return isAdminUser;
 }
 
