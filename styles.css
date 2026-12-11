@@ -43,7 +43,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   font-weight: 700; font-size: 15px; letter-spacing: .3px;
   box-shadow: 0 4px 16px rgba(0,0,0,.35);
 }
-.brand .dot { color: var(--accent); }
+.brand .dot { font-size: 17px; line-height: 1; }
 .controls {
   pointer-events: auto;
   display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto;
