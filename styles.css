@@ -131,8 +131,12 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .owner-particulier { background: #35502c; color: #d3efc2; }
 
 #app-footer { position: relative; z-index: 1000; flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--border); }
-#footer-bar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: none; color: var(--text-dim); font-size: 12px; padding: 7px; cursor: pointer; }
-#footer-bar:hover { color: var(--text); }
+#footer-bar { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; font-size: 12px; color: var(--text-dim); }
+#footer-toggle { margin-left: auto; flex-shrink: 0; background: none; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); font-size: 11px; padding: 3px 10px; cursor: pointer; }
+#footer-toggle:hover { color: var(--text); border-color: var(--accent); }
+.legend-hint { font-size: 10px; opacity: .8; }
+.legend-body #legend-poi:not(.active) { text-decoration: none; }
+@media (max-width: 600px) { .legend-hint { display: none; } }
 #footer-panel { display: none; padding: 4px 12px 12px; }
 #app-footer.open #footer-panel { display: block; }
 
@@ -268,6 +272,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 }
 .part-zone .part-apports label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; }
 .part-zone .part-form input[data-part-nb] { flex: 0 0 52px; }
+.part-zone .part-nb { align-self: center; font-size: 14px; }
 .part-zone .part-row { display: flex; align-items: center; gap: 6px; }
 .part-zone .part-del { padding: 1px 7px; font-size: 11px; }
 .mini.edit { background: transparent; border: 1px solid var(--border); color: var(--text); }
@@ -432,7 +437,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .jours-summary .js-row:hover { background: rgba(43, 54, 46, .5); }
 .jours-summary .js-row.active { background: var(--panel-2); color: var(--text); }
 .jours-summary .js-lack { color: #ffd98a; }
-.legend-body { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
+.legend-body { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
 .popup-details summary { cursor: pointer; user-select: none; color: var(--accent); font-size: 12px; }
 .popup-details dl { margin-top: 6px; }
 .part-me { font-size: 11px; color: var(--text-dim); align-self: center; }

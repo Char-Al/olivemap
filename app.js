@@ -911,15 +911,15 @@ async function loadParticipations(id, zone, jour) {
     </div>` : `
     <div class="part-form">
       ${me ? `<span class="part-me">via « ${esc(me)} »</span>` : `<input data-part-pseudo placeholder="ton pseudo" />`}
-      <input data-part-nb type="number" min="1" max="50" value="${savedNb}" />
+      <span class="part-nb" title="Nombre de personnes">👥</span><input data-part-nb type="number" min="1" max="50" value="${savedNb}" title="Nombre de personnes" />
       <button type="button" class="mini ok" data-part-go>\ud83d\ude4b Je viens</button>
     </div>`}
     <div class="part-apports">
       <span>J'apporte :</span>
-      <label><input type="checkbox" data-ap value="echelle" ${apChecked('echelle')} />\ud83e\ude9c</label>
-      <label><input type="checkbox" data-ap value="caisses" ${apChecked('caisses')} />\ud83e\uddfa</label>
-      <label><input type="checkbox" data-ap value="rateau" ${apChecked('rateau')} />\ud83e\udeae</label>
-      <label><input type="checkbox" data-ap value="bache" title="b\u00e2che ou filet" ${apChecked('bache')} />\ud83e\udd45</label>
+      <label><input type="checkbox" data-ap value="echelle" ${apChecked('echelle')} /> échelle</label>
+      <label><input type="checkbox" data-ap value="caisses" ${apChecked('caisses')} /> caisses</label>
+      <label><input type="checkbox" data-ap value="rateau" ${apChecked('rateau')} /> râteau</label>
+      <label><input type="checkbox" data-ap value="bache" title="b\u00e2che ou filet" ${apChecked('bache')} /> bâche</label>
     </div>`;
   zone.querySelectorAll('[data-pid]').forEach((b) => {
     b.addEventListener('click', async () => {
@@ -1125,11 +1125,11 @@ const appFooter = document.getElementById('app-footer');
 function setFooterOpen(v) {
   if (!appFooter) return;
   appFooter.classList.toggle('open', v);
-  const fb = document.getElementById('footer-bar');
-  if (fb) fb.textContent = (v ? '\u25be' : '\u25b4') + ' Jours \u00b7 L\u00e9gende';
+  const ft = document.getElementById('footer-toggle');
+  if (ft) ft.textContent = (v ? '\u25be' : '\u25b4') + ' Jours';
   localStorage.setItem('olivemap_footer', v ? '1' : '0');
 }
-if (appFooter) appFooter.querySelector('#footer-bar').addEventListener('click', () => setFooterOpen(!appFooter.classList.contains('open')));
+if (appFooter) appFooter.querySelector('#footer-toggle').addEventListener('click', () => setFooterOpen(!appFooter.classList.contains('open')));
 const btnMenu = document.getElementById('btn-menu');
 const controlsEl = document.querySelector('.topbar .controls');
 if (btnMenu && controlsEl) {

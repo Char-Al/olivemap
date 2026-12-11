@@ -6,7 +6,7 @@ Carte interactive d'arbres avec leurs informations — 100 % statique, hébergé
 - **2 couleurs de points** : vert = arbre d'un particulier, bleu = arbre de la mairie
 - **Rendement 1→3** (●○○) affiché dans le popup, le survol et la légende — et le marqueur affiche **1, 2 ou 3 olives 🫒** selon le rendement, visible d'un coup d'œil sur la carte
 - **Interface épurée** : header (menu ☰ dépliant sur mobile), **footer dépliant** « Jours · Légende » — la carte occupe tout l'écran, rien ne la recouvre en permanence
-- **Filtres cliquables dans la légende du footer** : un clic sur « Particulier » ou « Mairie » masque/affiche chaque type de point (les deux actifs par défaut), et le bouton 🚚 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
+- **Légende toujours visible dans la barre du footer** (sans avoir à déplier) : un clic sur « Particulier » ou « Mairie » masque/affiche chaque type de point (les deux actifs par défaut) ; rappel « ●●● beaucoup d'olives » ; le bouton 🧺 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
 - **Pilule 📍 Logistique sur la carte** (haut droite) : affiche/masque les points logistiques en un clic, synchronisée avec la ligne « Logistique » de la légende
 - **Proposition d'un arbre par n'importe quel visiteur** (appui long 👉 sur la carte) : le point part dans la base Supabase et attend la validation d'un admin
 - Bouton de géolocalisation
