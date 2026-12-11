@@ -149,7 +149,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .map-pill:hover { background: var(--panel-2); border-color: var(--accent); }
 .map-pill:active { transform: scale(.96); }
 .map-pill.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
-.map-pill:not(.active) { opacity: .65; text-decoration: line-through; }
+.map-pill:not(.active) { opacity: .55; }
 
 .map-round {
   position: absolute; left: 12px; bottom: 18px; z-index: 1000;

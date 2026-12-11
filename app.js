@@ -290,7 +290,7 @@ function updateLegendCounts() {
   if (mpt) mpt.style.display = poiMarkers.length ? '' : 'none';
   if (lp) {
     lp.style.display = poiMarkers.length ? '' : 'none';
-    lp.innerHTML = '<span class="swatch-poi">📍</span>Logistique (' + poiMarkers.length + ')';
+    lp.innerHTML = '<span class="swatch-poi">🧰</span>Logistique (' + poiMarkers.length + ')';
     lp.classList.toggle('active', poiVisible);
   }
 }
