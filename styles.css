@@ -134,9 +134,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 #footer-bar { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; font-size: 12px; color: var(--text-dim); }
 #footer-toggle { margin-left: auto; flex-shrink: 0; background: none; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); font-size: 11px; padding: 3px 10px; cursor: pointer; }
 #footer-toggle:hover { color: var(--text); border-color: var(--accent); }
-.legend-hint { font-size: 10px; opacity: .8; }
 .legend-body #legend-poi:not(.active) { text-decoration: none; }
-@media (max-width: 600px) { .legend-hint { display: none; } }
 #footer-panel { display: none; padding: 4px 12px 12px; }
 #app-footer.open #footer-panel { display: block; }
 
