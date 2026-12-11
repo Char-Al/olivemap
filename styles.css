@@ -28,7 +28,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
 /* ---- Barre supérieure ---- */
 .topbar {
-  position: relative; z-index: 1000;
+  position: relative; z-index: 1100; /* au-dessus des overlays de la carte (pilule, badge, intro) */
   display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
   padding: 8px 12px;
   background: var(--panel);
