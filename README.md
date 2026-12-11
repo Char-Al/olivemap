@@ -8,7 +8,7 @@ Carte interactive d'arbres avec leurs informations — 100 % statique, hébergé
 - **Interface épurée** : header (menu ☰ dépliant sur mobile), **footer dépliant** « Jours · Légende » — la carte occupe tout l'écran, rien ne la recouvre en permanence
 - **Légende toujours visible dans la barre du footer** (sans avoir à déplier) : un clic sur « Particulier » ou « Mairie » masque/affiche chaque type de point (les deux actifs par défaut) ; rappel « ●●● beaucoup d'olives » ; le bouton 🧺 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
 - **Pilule 📍 Logistique sur la carte** (haut droite) : affiche/masque les points logistiques en un clic, synchronisée avec la ligne « Logistique » de la légende
-- **Proposition d'un arbre par n'importe quel visiteur** (appui long 👉 sur la carte) : le point part dans la base Supabase et attend la validation d'un admin
+- **Proposition d'un arbre par n'importe quel visiteur** (appui long 👉 sur la carte, ou bouton ➕ « Proposer ») : le point part dans la base Supabase et attend la validation d'un admin
 - Bouton de géolocalisation
 - Responsive, fonctionne sur mobile
 

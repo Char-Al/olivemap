@@ -380,6 +380,11 @@ document.getElementById('legend-poi').addEventListener('click', togglePoi);
 const mapPoiToggle = document.getElementById('map-poi-toggle');
 if (mapPoiToggle) mapPoiToggle.addEventListener('click', togglePoi);
 
+document.getElementById('btn-add').addEventListener('click', () => {
+  hideModal();
+  toggleAdd(true);
+});
+
 document.getElementById('btn-filter-open').addEventListener('click', () => {
   document.getElementById('btn-filter-open').classList.toggle('active');
   render();
@@ -550,7 +555,7 @@ async function loadPoisAdmin() {
   const { data, error } = await sb.from('pois').select('id, type').order('cree_le');
   if (error) { list.innerHTML = '<div class="hint">\u26a0\ufe0f ' + error.message + '</div>'; return; }
   if (!data || !data.length) {
-    list.innerHTML = '<div class="hint">Aucun point logistique. Utilise le bouton 📌 de la barre du haut pour en placer un.</div>';
+    list.innerHTML = '<div class="hint">Aucun point logistique. Appuie longuement sur la carte (ou bouton ➕ Proposer) pour en placer un.</div>';
     return;
   }
   list.innerHTML = data.map((p) => {
@@ -748,6 +753,11 @@ let pendingCoords = null;
 let pendingPoi = null;
 
 map.on('click', async (e) => {
+  if (addMode) {
+    toggleAdd(false);
+    beginAddAt(e.latlng);
+    return;
+  }
   if (placingPoi) {
     if (!inClaret(e.latlng.lng, e.latlng.lat)) {
       toast(`⚠️ Hors du territoire de Claret — place le point dans la limite communale.`, false);
