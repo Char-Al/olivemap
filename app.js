@@ -295,22 +295,12 @@ function updateLegendCounts() {
 }
 
 function updatePendingAlert() {
-  const b = document.getElementById('pending-alert');
-  if (!b) return;
+  const b = document.getElementById('pending-badge');
   const n = isAdminUser ? allFeatures.filter((f) => (f.properties || {}).statut === 'attente').length : 0;
-  b.textContent = n ? `⏳ ${n} demande${n > 1 ? 's' : ''} en attente` : '';
-  b.style.display = n ? 'block' : 'none';
+  if (b) { b.textContent = n ? String(n) : ''; b.style.display = n ? 'inline-flex' : 'none'; }
   const lp = document.getElementById('legend-pending');
   if (lp) lp.style.display = n ? 'flex' : 'none';
 }
-
-document.getElementById('pending-alert').addEventListener('click', async () => {
-  if (!isAdminUser) return;
-  showStep('admin');
-  await loadAdminPanel();
-  const pl = document.getElementById('pending-list');
-  if (pl && pl.scrollIntoView) pl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
 
 function toast(html, autohide = true) {
   const el = document.getElementById('toast');
@@ -1213,6 +1203,12 @@ function setFooterOpen(v) {
   localStorage.setItem('olivemap_footer', v ? '1' : '0');
 }
 if (appFooter) appFooter.querySelector('#footer-bar').addEventListener('click', () => setFooterOpen(!appFooter.classList.contains('open')));
+const btnMenu = document.getElementById('btn-menu');
+const controlsEl = document.querySelector('.topbar .controls');
+if (btnMenu && controlsEl) {
+  btnMenu.addEventListener('click', () => controlsEl.classList.toggle('open'));
+  controlsEl.addEventListener('click', (e) => { if (e.target.closest('.btn')) controlsEl.classList.remove('open'); });
+}
 setFooterOpen(localStorage.getItem('olivemap_footer') === '1');
 
 document.getElementById('btn-share').addEventListener('click', shareMap);

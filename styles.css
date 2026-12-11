@@ -63,6 +63,13 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .btn:hover { background: var(--panel-2); border-color: var(--accent); }
 .btn:active { transform: scale(.96); }
 .btn.active { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+.btn-menu { display: none; margin-left: auto; }
+.pending-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 15px; height: 15px; margin-left: 5px; padding: 0 4px;
+  background: #ffb020; color: #1c1503; border-radius: 999px;
+  font-size: 10px; font-weight: 700; line-height: 1;
+}
 
 /* ---- Compteur ---- */
 
@@ -399,19 +406,24 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
 @media (max-width: 600px) {
   .brand span.title { font-size: 14px; }
-  .topbar { left: 8px; right: 8px; }
+  .topbar { padding: 6px 8px; }
+  .btn-menu { display: inline-flex; }
+  .controls {
+    position: absolute; top: 100%; left: 0; right: 0;
+    display: none; flex-direction: column; align-items: stretch;
+    margin-left: 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+    z-index: 1200;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  }
+  .controls.open { display: flex; }
   .legend { left: 8px; bottom: 8px; font-size: 10px; padding: 5px 10px; gap: 10px; }
 }
 
 .swatch-poi { margin-right: 6px; }
 
-.pending-alert {
-  position: absolute; top: 54px; right: 12px; z-index: 1100;
-  background: #4a3b1f; border: 1px solid #ffb020; color: #ffd98a;
-  border-radius: 999px; padding: 7px 14px; font-size: 12px;
-  cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.35);
-}
-.pending-alert:hover { filter: brightness(1.1); }
 .pending-card { cursor: pointer; }
 .pending-card:hover { border-color: var(--accent); }
 .jours-summary {
