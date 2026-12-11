@@ -5,7 +5,8 @@ Carte interactive d'arbres avec leurs informations — 100 % statique, hébergé
 - Carte OpenStreetMap avec marqueurs cliquables (popup : propriétaire, rendement, espèce, hauteur, circonférence, année de plantation, état, notes, photo…)
 - **2 couleurs de points** : vert = arbre d'un particulier, bleu = arbre de la mairie
 - **Rendement 1→3** (●○○) affiché dans le popup, le survol et la légende — et le marqueur affiche **1, 2 ou 3 olives 🫒** selon le rendement, visible d'un coup d'œil sur la carte
-- **Filtres cliquables dans la légende** : un clic sur « Particulier » ou « Mairie » masque/affiche chaque type de point (les deux actifs par défaut), et le bouton 🚚 « À ramasser » isole les arbres pas encore ramassés
+- **Interface épurée** : header (menu ☰ dépliant sur mobile), **footer dépliant** « Jours · Légende » — la carte occupe tout l'écran, rien ne la recouvre en permanence
+- **Filtres cliquables dans la légende du footer** : un clic sur « Particulier » ou « Mairie » masque/affiche chaque type de point (les deux actifs par défaut), et le bouton 🚚 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
 - **Proposition d'un arbre par n'importe quel visiteur** (appui long 👉 sur la carte) : le point part dans la base Supabase et attend la validation d'un admin
 - Bouton de géolocalisation
 - Responsive, fonctionne sur mobile
@@ -121,22 +122,18 @@ Structure d'une entrée :
 - `etat` accepte : `bon`, `moyen`, `mauvais` (ou ton propre texte)
 - Pour une photo : héberge-la (p. ex. dans un dossier `photos/` du dépôt) et mets son URL
 
-## ☀️ Météo (Open-Meteo, sans clé)
-
-Une pilule discrète en bas à droite affiche les prévisions **3 jours** sur la zone (températures mini/maxi et probabilité de pluie) via [Open-Meteo](https://open-meteo.com/) — gratuit, sans clé API. Elle reste cachée si l'API est injoignable (hors-ligne).
-
 ## Cueillette collective en N jours (Jour 1, Jour 2, …)
 
 Les **jours de cueillette** sont créés par les admins (autant que nécessaire, chacun avec sa date) ; chaque arbre est rattaché (ou non) à l'un d'eux :
 
 - **Jour par arbre** : les admins choisissent dans la popup ✏️ Modifier → *Jour de cueillette* (liste des jours créés, ou *peu importe*). Le jour — et sa date — s'affiche dans le popup.
-- **Filtres Jour** : un bouton par jour créé (généré automatiquement) en haut de la carte ; un seul actif à la fois, aucun = tout afficher. Le compteur du jour (`4/7`) suit l'avancement du ramassage.
+- **Filtres Jour** : une ligne par jour dans le **footer dépliant** (Jour 1 · 🌳 7 · 👥 3, générée automatiquement) ; un clic filtre la carte, un seul actif à la fois, aucun = tout afficher. Le compteur du jour (`4/7`) suit l'avancement du ramassage.
 - **Annonce et jours** : les admins écrivent le rendez-vous / consignes, ajoutent des jours + leurs dates (➕ *Ajouter un jour*, 🗑 pour retirer) puis « 💾 Enregistrer » → bandeau visible par tous. Fermetable ; le message reste caché jusqu'à sa prochaine modification.
 - **Matériel par arbre** : les cochent 🪜 Échelle / 🧺 Caisses / 🪮 Râteau / 🥅 Bâche ou filet nécessaires dans la fenêtre admin d'un arbre → affichés dans le popup.
 - **J'apporte** : dans *Je viens*, le volontaire coche ce qu'il apporte (🪜 échelle, 🧺 caisses, 🪮 râteau, 🥅 bâche ou filet — plusieurs choix possibles) ; visible dans la liste des participants (suppression par les admins).
 - **Partage** : bouton 🔗 Partager l'arbre dans le popup → lien direct `?arbre=<id>` qui ouvre la carte centrée sur l'arbre ; bouton 🧭 Itinéraire → navigation Google Maps.
 - **Points logistiques** (table dédiée `pois`, indépendante des arbres) : dans le panneau admin, choisis un type (eau 💧, WC 🚻, parking 🚗, accueil 🏠, pesée ⚖️) puis « 📍 Placer sur la carte » et clique à l'endroit voulu ; suppression par la liste ou le popup.
-- **Suivi d'avancement** : dans le popup admin, ✔️ Ramassé / ↩️ À ramasser fait tourner les compteurs des boutons Jour (4/7) ; les arbres faits ont un anneau vert.
+- **Suivi d'avancement** : dans le popup admin, ✔️ Ramassé / ↩️ À ramasser fait tourner les compteurs des lignes de jour du footer (4/7) ; les arbres faits ont un anneau vert.
 - **Pas de cueillette cette année** : dans le popup admin, 🚫 « Pas cette année » met l'arbre au repos (malade, réserve ou accord privé) — anneau orange sur le marqueur, 🚫 dans le tooltip et le popup, colonne `pas_cueillette` en base. L'arbre est **exclu du filtre 🚮 À ramasser**, de la **feuille de cueillette imprimable** et du **compte de matériel manquant** des résumés de jour ; le bouton devient « ✅ Reprise de la cueillette » pour revenir en arrière.
 - **Jour J** : quand la date d'un jour correspond à aujourd'hui, le filtre de ce jour s'active tout seul au chargement (📢 toast).
 - **Feuille d'équipe imprimable** : un bouton 🖨️ par jour dans le panneau admin → liste imprimable des arbres, matériel et volontaires, avec cases à cocher papier.
