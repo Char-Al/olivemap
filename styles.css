@@ -135,7 +135,7 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 #footer-toggle { margin-left: auto; flex-shrink: 0; background: none; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); font-size: 11px; padding: 3px 10px; cursor: pointer; }
 #footer-toggle:hover { color: var(--text); border-color: var(--accent); }
 .legend-body #legend-poi:not(.active) { text-decoration: none; }
-#footer-panel { display: none; padding: 4px 12px 12px; }
+#footer-panel { display: none; padding: 4px 12px 12px; max-height: 40vh; overflow-y: auto; }
 #app-footer.open #footer-panel { display: block; }
 
 .map-pill {
@@ -438,6 +438,8 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .jours-summary .js-row:hover { background: rgba(43, 54, 46, .5); }
 .jours-summary .js-row.active { background: var(--panel-2); color: var(--text); }
 .jours-summary .js-lack { color: #ffd98a; }
+.jours-summary .js-row.past { opacity: .55; }
+.jours-summary .js-past { font-weight: 600; opacity: .85; }
 .legend-body { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
 .popup-details summary { cursor: pointer; user-select: none; color: var(--accent); font-size: 12px; }
 .popup-details dl { margin-top: 6px; }

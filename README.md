@@ -128,7 +128,7 @@ Structure d'une entrée :
 Les **jours de cueillette** sont créés par les admins (autant que nécessaire, chacun avec sa date) ; chaque arbre est rattaché (ou non) à l'un d'eux :
 
 - **Jour par arbre** : les admins choisissent dans la popup ✏️ Modifier → *Jour de cueillette* (liste des jours créés, ou *peu importe*). Le jour — et sa date — s'affiche dans le popup.
-- **Filtres Jour** : une ligne par jour dans le **footer dépliant** (Jour 1 · 🌳 7 · 👥 3, générée automatiquement) ; un clic filtre la carte, un seul actif à la fois, aucun = tout afficher. Le compteur du jour (`4/7`) suit l'avancement du ramassage.
+- **Filtres Jour (agenda)** : dans le **footer dépliant**, une ligne par jour **à venir** (libellé = date si renseignée, sinon « Jour n ») avec compteurs 🌳 / 👥 et matériel manquant ; un clic filtre la carte, un seul actif à la fois, aucun = tout afficher. Les jours **passés** sont regroupés sous une ligne « ▸ Passés (n) » dépliable (affichés alors en atténué). La liste est scrollable (max 40vh), donc un grand nombre de jours reste gérable.
 - **Annonce et jours** : les admins écrivent le rendez-vous / consignes, ajoutent des jours + leurs dates (➕ *Ajouter un jour*, 🗑 pour retirer) puis « 💾 Enregistrer » → bandeau visible par tous. Fermetable ; le message reste caché jusqu'à sa prochaine modification.
 - **Matériel par arbre** : les cochent 🪜 Échelle / 🧺 Caisses / 🪮 Râteau / 🥅 Bâche ou filet nécessaires dans la fenêtre admin d'un arbre → affichés dans le popup.
 - **J'apporte** : dans *Je viens*, le volontaire coche ce qu'il apporte (🪜 échelle, 🧺 caisses, 🪮 râteau, 🥅 bâche ou filet — plusieurs choix possibles) ; visible dans la liste des participants (suppression par les admins).
@@ -137,7 +137,7 @@ Les **jours de cueillette** sont créés par les admins (autant que nécessaire,
 - **Suivi d'avancement** : dans le popup admin, ✔️ Ramassé / ↩️ À ramasser fait tourner les compteurs des lignes de jour du footer (4/7) ; les arbres faits ont un anneau vert.
 - **Pas de cueillette cette année** : dans le popup admin, 🚫 « Pas cette année » met l'arbre au repos (malade, réserve ou accord privé) — anneau orange sur le marqueur, 🚫 dans le tooltip et le popup, colonne `pas_cueillette` en base. L'arbre est **exclu du filtre 🚮 À ramasser**, de la **feuille de cueillette imprimable** et du **compte de matériel manquant** des résumés de jour ; le bouton devient « ✅ Reprise de la cueillette » pour revenir en arrière.
 - **Jour J** : quand la date d'un jour correspond à aujourd'hui, le filtre de ce jour s'active tout seul au chargement (📢 toast).
-- **Feuille d'équipe imprimable** : un bouton 🖨️ par jour dans le panneau admin → liste imprimable des arbres, matériel et volontaires, avec cases à cocher papier.
+- **Feuille d'équipe imprimable** : un bouton 🖨️ par jour (libellé = date ou « Jour n ») dans le panneau admin → liste imprimable des arbres, matériel et volontaires, avec cases à cocher papier.
 
 ## 🗺️ Changer la zone par défaut
 

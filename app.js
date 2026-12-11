@@ -132,7 +132,7 @@ function popupHtml(props, coords) {
   else if (props.ramasse) rows.push(['Cueillette', '✅ Ramassé']);
   if (props.jour) rows.push([
     'Jour',
-    `${dayEmoji(props.jour)} Jour ${props.jour}${dayDateTxt(props.jour)}`,
+    `${dayEmoji(props.jour)} ${dayLabel(props.jour)}`,
   ]);
   const mat = [
     props.besoin_echelle ? '🪜 Échelle' : null,
@@ -897,7 +897,7 @@ async function loadParticipations(id, zone, jour) {
   const { data, error } = await sb.from('participations').select('id, pseudo, nb_personnes, apporte').eq('arbre_id', id).order('cree_le');
   if (error) { zone.innerHTML = '<div class="hint">⚠️ ' + error.message + '</div>'; return; }
   const total = (data || []).reduce((a, r) => a + (r.nb_personnes || 1), 0);
-  const jourTxt = jour ? ` 🚚 ${dayEmoji(jour)} Jour ${jour}${dayDateTxt(jour)}` : '';
+  const jourTxt = jour ? ` 🚚 ${dayEmoji(jour)} ${dayLabel(jour)}` : '';
   const list = (data || []).map((r) => {
     const del = isAdminUser
       ? ` <button type="button" class="mini no part-del" data-pid="${r.id}" title="Retirer ce volontaire">✕</button>`
@@ -969,13 +969,14 @@ async function loadParticipations(id, zone, jour) {
 let joursRows = [];
 let joursRemoved = [];
 let dayFilter = null;
+let joursPastOpen = false;
 
 function dayEmoji(n) { return ['🟠', '🔵', '🟢', '🟣', '🔴'][(Number(n) - 1) % 5]; }
 
-function dayDateTxt(n, long = false) {
+function dayLabel(n) {
   const j = joursRows.find((x) => x.numero === Number(n));
-  if (!j || !j.date) return '';
-  return ' — ' + new Date(j.date + 'T12:00:00').toLocaleDateString('fr-FR', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' });
+  if (j && j.date) return new Date(j.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  return 'Jour ' + (j ? jourPos(j) : Number(n));
 }
 
 function ordonneJours() {
@@ -1065,7 +1066,7 @@ function renderTreeView() {
     const g = document.createElement('div');
     g.className = 'list-group';
     const head = n
-      ? `${dayEmoji(jourPos(ordonneJours().find((x) => x.numero === n)))} Jour ${jourPos(ordonneJours().find((x) => x.numero === n))}${dayDateTxt(n)}`
+      ? `${dayEmoji(jourPos(ordonneJours().find((x) => x.numero === n)))} ${dayLabel(n)}`
       : 'Sans jour';
     g.innerHTML = `<div class="list-jour">${head} \u00b7 <span class="list-cnt">\u2705 ${done}/${lst.length}</span></div>`;
     lst.forEach((f) => {
@@ -1096,9 +1097,11 @@ function updateJourSummary() {
   const c = document.getElementById('jours-summary');
   if (!c) return;
   if (!joursRows.length) { c.style.display = 'none'; return; }
-  const L = { echelle: '🪜', caisses: '🧺', rateau: '🪮', bache: '🥅' };
+  const L = { echelle: '\ud83e\ude9c', caisses: '\ud83e\uddfa', rateau: '\ud83e\udeae', bache: '\ud83e\udd45' };
   const valid = allFeatures.map((f) => f.properties || {}).filter((p) => p.id && p.statut !== 'attente');
-  const rows = ordonneJours().map((j) => {
+  const todayIso = new Date().toLocaleDateString('sv-SE');
+  const isPast = (j) => j.date && j.date < todayIso;
+  const rowHtml = (j) => {
     const pos = jourPos(j);
     const trees = valid.filter((p) => p.jour === j.numero);
     const ids = new Set(trees.map((p) => p.id));
@@ -1117,10 +1120,18 @@ function updateJourSummary() {
       .filter((k) => need[k] > supply[k])
       .map((k) => (need[k] - supply[k]) + ' \u00d7 ' + L[k])
       .join(', ');
-    let bits = '<b>Jour ' + pos + '</b>' + dayDateTxt(j.numero, true) + ' \u00b7 ' + dayEmoji(pos) + ' 🌳 ' + trees.length + ' \u00b7 👥 ' + vol;
+    let bits = '<b>' + dayLabel(j.numero) + '</b> ' + dayEmoji(pos) + ' \ud83c\udf33 ' + trees.length + ' \u00b7 \ud83d\udc65 ' + vol;
     if (manq) bits += ' \u00b7 <span class="js-lack">\u26a0\ufe0f ' + manq + '</span>';
-    return '<div class="js-row' + (dayFilter === j.numero ? ' active' : '') + '" data-js="' + j.numero + '" title="Ne montrer que les arbres du Jour ' + pos + '">' + bits + '</div>';
-  });
+    return '<div class="js-row' + (dayFilter === j.numero ? ' active' : '') + (isPast(j) ? ' past' : '') + '" data-js="' + j.numero + '" title="Ne montrer que les arbres de ce jour">' + bits + '</div>';
+  };
+  const all = ordonneJours();
+  const upcoming = all.filter((j) => !isPast(j));
+  const past = all.filter(isPast);
+  const rows = upcoming.map(rowHtml);
+  if (past.length) {
+    rows.push('<div class="js-row js-past" data-jsp="1">' + (joursPastOpen ? '\u25be' : '\u25b8') + ' Pass\u00e9s (' + past.length + ')</div>');
+    if (joursPastOpen) rows.push(...past.map(rowHtml));
+  }
   c.innerHTML = rows.join('');
   c.style.display = 'flex';
   c.querySelectorAll('[data-js]').forEach((row) => {
@@ -1129,8 +1140,9 @@ function updateJourSummary() {
       render();
     });
   });
+  const pt = c.querySelector('[data-jsp]');
+  if (pt) pt.addEventListener('click', () => { joursPastOpen = !joursPastOpen; updateJourSummary(); });
 }
-
 const appFooter = document.getElementById('app-footer');
 function setFooterOpen(v) {
   if (!appFooter) return;
@@ -1193,7 +1205,7 @@ function fillJourSelect() {
   if (!sel) return;
   const cur = sel.value;
   sel.innerHTML = '<option value="">Peu importe</option>' +
-    ordonneJours().map((j) => `<option value="${j.numero}">${dayEmoji(jourPos(j))} Jour ${jourPos(j)}${dayDateTxt(j.numero)}</option>`).join('');
+    ordonneJours().map((j) => `<option value="${j.numero}">${dayEmoji(jourPos(j))} ${dayLabel(j.numero)}</option>`).join('');
   if ([...sel.options].some((o) => o.value === String(cur))) sel.value = String(cur);
 }
 
@@ -1227,7 +1239,7 @@ function renderSheetButtons() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mini edit';
-    b.textContent = `🖨️ Jour ${j.numero}`;
+    b.textContent = `🖨️ ${dayLabel(j.numero)}`;
     b.addEventListener('click', () => printSheet(j.numero));
     c.appendChild(b);
   });
@@ -1264,7 +1276,7 @@ async function loadEventBanner() {
     dayFilter = tod.numero;
     visibleFeatures();
     render();
-    toast(`📢 C'est aujourd'hui : Jour ${tod.numero} — filtre activé.`);
+    toast(`📢 C'est aujourd'hui : ${dayLabel(tod.numero)} — filtre activé.`);
   }
 }
 
@@ -1465,7 +1477,7 @@ async function printSheet(day) {
   const dateTxt = jd && jd.date ? new Date(jd.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   const el = document.getElementById('print-sheet');
   el.innerHTML =
-    `<h1>🫒 Cueillette collective — Jour ${day}${dateTxt ? ` — ${dateTxt}` : ''}</h1>` +
+    `<h1>🫚 Cueillette collective — ${dateTxt || dayLabel(day)}</h1>` +
     (!trees.length ? '<p>Aucun arbre associé à ce jour.</p>'
       : trees.map((p) => {
           const mats = Object.keys(matLbl).filter((k) => p[k]).map((k) => matLbl[k]).join(', ') || '—';
