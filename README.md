@@ -3,10 +3,10 @@
 Carte interactive d'arbres avec leurs informations — 100 % statique, hébergée gratuitement sur **GitHub Pages**.
 
 - Carte OpenStreetMap avec marqueurs cliquables (popup : propriétaire, rendement, espèce, hauteur, circonférence, année de plantation, état, notes, photo…)
-- **2 couleurs de points** : vert = arbre d'un particulier, bleu = arbre de la mairie
+- **2 couleurs de points** : vert = arbre d'un particulier, bleu = arbre public
 - **Rendement 1→3** (●○○) affiché dans le popup, le survol et la légende — et le marqueur affiche **1, 2 ou 3 olives 🫒** selon le rendement, visible d'un coup d'œil sur la carte
 - **Interface épurée** : header (menu ☰ dépliant sur mobile), **footer dépliant** « Jours · Légende » — la carte occupe tout l'écran, rien ne la recouvre en permanence
-- **Légende toujours visible dans la barre du footer** (sans avoir à déplier) : un clic sur « Particulier » ou « Mairie » masque/affiche chaque type de point (les deux actifs par défaut) ; le bouton 🧺 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
+- **Légende toujours visible dans la barre du footer** (sans avoir à déplier) : un clic sur « Particulier » ou « Public » masque/affiche chaque type de point (les deux actifs par défaut) ; le bouton 🧺 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
 - **Pilule 📍 Logistique sur la carte** (haut droite) : affiche/masque les points logistiques en un clic, synchronisée avec la ligne « Logistique » de la légende
 - **Proposition d'un arbre par n'importe quel visiteur** (appui long 👉 sur la carte, ou bouton ➕ « Proposer ») : le point part dans la base Supabase et attend la validation d'un admin
 - Bouton de géolocalisation
@@ -113,7 +113,7 @@ Structure d'une entrée :
 ```
 
 - `coordinates` : **[longitude, latitude]** (ordre GeoJSON, pas lat/lng !)
-- `type` : `particulier` (point **vert**) ou `mairie` (point **bleu**)
+- `type` : `particulier` (point **vert**) ou `mairie` (point **bleu**, affiché « Public »)
 - `production` : échelle de **1 à 3** affichée en ●●○, et le marqueur arbore **1, 2 ou 3 olives 🫒** en conséquence
 - Tous les champs sauf `nom` sont optionnels ; ajoute tes propres clés, elles apparaîtront dans le popup
 - `kids_friendly` : `true` si l'arbre est adapté aux enfants (affiché 👶 dans le popup)

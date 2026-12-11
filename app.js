@@ -1,7 +1,7 @@
 /* Olivemap — application (vanilla JS + Leaflet + Supabase) */
 const DEFAULT_VIEW = { center: [43.8619, 3.9047], zoom: 16 };
 const OWNER_COLORS = { mairie: '#4a8fc7', particulier: '#7fb069' };
-const OWNER_LABELS = { mairie: 'Mairie', particulier: 'Particulier' };
+const OWNER_LABELS = { mairie: 'Public', particulier: 'Particulier' };
 const POI = {
   eau: { emoji: '💧', label: "Point d'eau" },
   wc: { emoji: '🚻', label: 'WC' },
@@ -284,7 +284,7 @@ function updateLegendCounts() {
   const cp = document.getElementById('legend-particulier');
   if (cp) cp.innerHTML = '<span class="swatch" style="background:#7fb069"></span>Particulier (' + cnt('particulier') + ')';
   const cm = document.getElementById('legend-mairie');
-  if (cm) cm.innerHTML = '<span class="swatch" style="background:#4a8fc7"></span>Mairie (' + cnt('mairie') + ')';
+  if (cm) cm.innerHTML = '<span class="swatch" style="background:#4a8fc7"></span>Public (' + cnt('mairie') + ')';
   const lp = document.getElementById('legend-poi');
   const mpt = document.getElementById('map-poi-toggle');
   if (mpt) mpt.style.display = poiMarkers.length ? '' : 'none';
