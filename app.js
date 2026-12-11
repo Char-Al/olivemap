@@ -275,7 +275,6 @@ function render() {
     marker.addTo(map);
   });
   updateLegendCounts();
-  renderJourFilters();
   updatePendingAlert();
   updateJourSummary();
 }
@@ -1002,25 +1001,6 @@ async function loadJours() {
   joursRows = joursRows.concat(saved.filter((j) => !dbNums.has(j.numero)));
 }
 
-function renderJourFilters() {
-  const c = document.getElementById('jour-filters');
-  if (!c) return;
-  if (dayFilter && !joursRows.some((j) => j.numero === dayFilter)) dayFilter = null;
-  c.innerHTML = '';
-  joursRows.forEach((j) => {
-    const lst = allFeatures.map((f) => f.properties || {}).filter((p) => p.jour === j.numero);
-    const st = lst.length ? ` (${lst.filter((p) => p.ramasse).length}/${lst.length})` : '';
-    const b = document.createElement('button');
-    b.className = 'btn' + (dayFilter === j.numero ? ' active' : '');
-    b.title = 'Ne montrer que les arbres du Jour ' + j.numero;
-    b.textContent = `${dayEmoji(j.numero)} Jour ${j.numero}${st}`;
-    b.addEventListener('click', () => {
-      dayFilter = dayFilter === j.numero ? null : j.numero;
-      render();
-    });
-    c.appendChild(b);
-  });
-}
 
 async function shareMap() {
   const url = location.origin + location.pathname;
@@ -1255,7 +1235,6 @@ document.getElementById('btn-jour-add').addEventListener('click', () => {
 async function loadEventBanner() {
   const banner = document.getElementById('event-banner');
   await loadJours();
-  renderJourFilters();
   fillJourSelect();
   if (!sb) { banner.style.display = 'none'; return; }
   const { data, error } = await sb.from('infos').select('cle, valeur').eq('cle', 'rdv');
@@ -1296,8 +1275,7 @@ async function loadAdminPanel() {
     await loadJours();
     renderJoursAdmin();
     fillJourSelect();
-    renderJourFilters();
-    renderSheetButtons();
+      renderSheetButtons();
     loadPoisAdmin();
     renderQr();
   }
@@ -1550,7 +1528,6 @@ document.getElementById('btn-save-info').addEventListener('click', async () => {
   sessionStorage.removeItem('olivemap_banner_ok');
   renderJoursAdmin();
   fillJourSelect();
-  renderJourFilters();
   renderSheetButtons();
   render();
   toast('📢 Annonce et jours enregistrés.');
