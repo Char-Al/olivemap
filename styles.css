@@ -135,20 +135,6 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 #footer-panel { display: none; padding: 4px 12px 12px; }
 #app-footer.open #footer-panel { display: block; }
 
-.legend {
-  position: absolute; left: 12px; bottom: 12px;
-  z-index: 1000;
-  background: rgba(23, 29, 25, .78);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(43, 54, 46, .8);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 11px; color: var(--text-dim);
-  box-shadow: 0 2px 10px rgba(0,0,0,.3);
-  display: flex; align-items: center; gap: 14px;
-  flex-wrap: wrap;
-  max-width: calc(100vw - 24px);
-}
 .swatch {
   display: inline-block; width: 10px; height: 10px;
   border-radius: 50%; margin-right: 6px; vertical-align: middle;
@@ -319,22 +305,6 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .tree-icon.pending svg path { stroke-dasharray: 4 3; }
 
 /* ---- Toast ---- */
-.weather {
-  background: rgba(23, 29, 25, .78);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(43, 54, 46, .8);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 11px; color: var(--text-dim);
-  box-shadow: 0 2px 10px rgba(0,0,0,.3);
-  display: flex; align-items: center; gap: 12px;
-  max-width: calc(100vw - 24px);
-}
-.weather .wd { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.weather .wd .wl { text-transform: capitalize; }
-.weather .wd b { color: var(--text); font-weight: 700; font-size: 11px; }
-.weather .wd .rain { color: #8fb8d8; font-size: 10px; }
-.weather .wsep { width: 1px; height: 26px; background: rgba(43, 54, 46, .9); }
 .poi-pin {
   display: flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; font-size: 15px;
@@ -419,7 +389,6 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
     box-shadow: 0 8px 24px rgba(0,0,0,.4);
   }
   .controls.open { display: flex; }
-  .legend { left: 8px; bottom: 8px; font-size: 10px; padding: 5px 10px; gap: 10px; }
 }
 
 .swatch-poi { margin-right: 6px; }
@@ -427,44 +396,15 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .pending-card { cursor: pointer; }
 .pending-card:hover { border-color: var(--accent); }
 .jours-summary {
-  background: rgba(23, 29, 25, .78);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(43, 54, 46, .8);
-  border-radius: 14px;
-  padding: 8px 14px;
-  font-size: 11px; color: var(--text-dim);
-  box-shadow: 0 2px 10px rgba(0,0,0,.3);
   display: flex; flex-direction: column; gap: 4px;
-  max-width: calc(100vw - 24px);
+  font-size: 11px; color: var(--text-dim);
+  padding: 0 2px 8px;
 }
 .jours-summary .js-row { cursor: pointer; border-radius: 8px; padding: 2px 6px; transition: background .15s; white-space: nowrap; }
 .jours-summary .js-row:hover { background: rgba(43, 54, 46, .5); }
 .jours-summary .js-row.active { background: var(--panel-2); color: var(--text); }
 .jours-summary .js-lack { color: #ffd98a; }
-.overlay-widgets {
-  position: absolute; left: 12px; bottom: 58px;
-  z-index: 1000;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-  max-width: calc(100vw - 24px);
-}
-.overlay-widgets-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.widgets-toggle {
-  cursor: pointer; user-select: none;
-  background: rgba(23, 29, 25, .78);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(43, 54, 46, .8);
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 11px; color: var(--text-dim);
-}
-.widgets-toggle:hover { filter: brightness(1.15); }
-.legend-fold {
-  cursor: pointer; user-select: none;
-  background: none; border: none; padding: 0 2px;
-  color: var(--text-dim); font-size: 14px; line-height: 1;
-}
-.legend-fold:hover { color: var(--text); }
-.legend-body { display: contents; }
+.legend-body { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
 .popup-details summary { cursor: pointer; user-select: none; color: var(--accent); font-size: 12px; }
 .popup-details dl { margin-top: 6px; }
 .part-me { font-size: 11px; color: var(--text-dim); align-self: center; }
