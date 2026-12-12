@@ -155,11 +155,11 @@ Le bouton ❓ Aide de la barre du haut ouvre une FAQ intégrée (modal `#step-he
 
 ## 🏘️ Plusieurs projets (`?projet=`)
 
-L'app supporte plusieurs **projets** — un village, une association, une entreprise... Chaque projet a sa propre base Supabase, son territoire (limite geojson + bbox de validation, optionnels) et ses fichiers geojson. Les projets sont déclarés dans `PROJETS` (app.js) ; le projet actif est choisi via l'URL `?projet=<id>` (défaut : `claret`, mémorisé en localStorage). Les liens partagés (partage, QR, lien d'arbre) transportent le projet courant ; les textes (intro, FAQ, toasts, partage) sont dynamiques via `PROJET.nom`. Un bouton 🏘️ **Projet** dans le menu permet de basculer d'un projet à l'autre (liste dans la modal) ; il n'apparaît que si `PROJETS` contient au moins deux projets. Côté hors-ligne, le service worker ne précache plus des geojson en dur : la page lui envoie (`PRECACHE_PROJET`) les fichiers `fallback`/`limite` du projet actif.
+L'app supporte plusieurs **projets** — un village, une association, une entreprise... Chaque projet a sa propre base Supabase, son territoire (limite geojson + bbox de validation, optionnels) et ses fichiers geojson. Les projets sont déclarés dans `PROJETS` (`projets.js`) ; le projet actif est choisi via l'URL `?projet=<id>` (défaut : `claret`, mémorisé en localStorage). Les liens partagés (partage, QR, lien d'arbre) transportent le projet courant ; les textes (intro, FAQ, toasts, partage) sont dynamiques via `PROJET.nom`. Un bouton 🏘️ **Projet** dans le menu permet de basculer d'un projet à l'autre (liste dans la modal) ; il n'apparaît que si `PROJETS` contient au moins deux projets. Côté hors-ligne, le service worker ne précache plus des geojson en dur : la page lui envoie (`PRECACHE_PROJET`) les fichiers `fallback`/`limite` du projet actif.
 
 ### ☁️ Créer un nouveau projet (multi-instances)
 
-Chaque projet = **une base Supabase dédiée** (approche « une instance par projet », le free tier suffit) + une entrée dans `PROJETS` (app.js). Étapes (~10 min) :
+Chaque projet = **une base Supabase dédiée** (approche « une instance par projet », le free tier suffit) + une entrée dans `PROJETS` (`projets.js`). Étapes (~10 min) :
 
 **1. Base Supabase**
 
@@ -182,7 +182,7 @@ Chaque projet = **une base Supabase dédiée** (approche « une instance par pro
 
 **3. Enregistrement dans app.js**
 
-Ajoute une entrée dans `PROJETS` (les clés possibles sont visibles sur l'entrée `claret`) :
+Ajoute une entrée dans `PROJETS` dans [`projets.js`](projets.js) (les clés possibles sont visibles sur les entrées existantes) :
 
 ```js
 demo: {
