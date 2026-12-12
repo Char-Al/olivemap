@@ -90,6 +90,7 @@ const stateLabels = { 'bon': 'Bon état', 'moyen': 'Moyen', 'mauvais': 'Mauvais 
 let markers = [];
 let addMode = false;
 let didFitView = false;
+let allFeatures = []; // arbres charges (assigne dans load()) — declare pour eviter une course avec loadPois()
 
 function oliveGlyphs(prod) {
   const S = 12;
@@ -1624,7 +1625,7 @@ function openTreeById(id) {
 }
 
 bootAdmin.finally(() => {
-  Promise.all([load(), loadEventBanner(), loadPois()]).then(() => {
+  Promise.all([load(), loadEventBanner()]).then(() => loadPois()).then(() => {
     const wantedId = new URLSearchParams(location.search).get('arbre');
     if (wantedId) openTreeById(wantedId);
   });
