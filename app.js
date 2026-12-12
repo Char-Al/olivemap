@@ -1,7 +1,7 @@
 /* Olivemap — application (vanilla JS + Leaflet + Supabase) */
 // Configuration des projets : dossier projets/ (projets.json = index, <id>.json = config complete).
 // Ce fichier est un module ES : le top-level await attend la config avant de demarrer l'app.
-const PROJETS_V = '?v=104';
+const PROJETS_V = '?v=105';
 const PROJETS_INDEX = await (await fetch('./projets/projets.json' + PROJETS_V)).json();
 const PROJETS = PROJETS_INDEX.projets;
 const DEFAULT_PROJET = PROJETS_INDEX.defaut || 'claret';
