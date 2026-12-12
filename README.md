@@ -153,6 +153,10 @@ Si tu ne touches à rien d'autre, la carte se recadre automatiquement sur tes po
 
 Le bouton ❓ Aide de la barre du haut ouvre une FAQ intégrée (modal `#step-help`) qui répond aux questions courantes : c'est quoi Olivemap, comment s'inscrire à une cueillette, signification des couleurs et des anneaux, comment proposer un arbre, installation sur l'écran d'accueil, fonctionnement hors-ligne, données personnelles. Le contenu est dans l'index (aucune page externe), donc inclus dans le cache hors-ligne du service worker.
 
+## 🏘️ Plusieurs projets (`?projet=`)
+
+L'app supporte plusieurs **projets** — un village, une association, une entreprise... Chaque projet a sa propre base Supabase, son territoire (limite geojson + bbox de validation, optionnels) et ses fichiers geojson. Les projets sont déclarés dans `PROJETS` (app.js) ; le projet actif est choisi via l'URL `?projet=<id>` (défaut : `claret`, mémorisé en localStorage). Les liens partagés (partage, QR, lien d'arbre) transportent le projet courant ; les textes (intro, FAQ, toasts, partage) sont dynamiques via `PROJET.nom`.
+
 ## 🛠️ Stack
 
 HTML (`index.html`) / CSS (`styles.css`) / JS (`app.js`) vanilla + [Leaflet](https://leafletjs.com/) (CDN) + tuiles OpenStreetMap. Aucun build, aucune dépendance à installer, aucune clé API.

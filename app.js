@@ -1,18 +1,36 @@
 /* Olivemap — application (vanilla JS + Leaflet + Supabase) */
-// Projet actif : une entite (village, association, entreprise...) = une base Supabase + son territoire.
-// A venir : plusieurs projets choisis via ?projet=xxx (bouton de bascule).
-const PROJET = {
-  id: 'claret',
-  nom: 'Claret',
-  supabaseUrl: 'https://xubbwsvgvtmzrqnkdhug.supabase.co',
-  publishableKey: 'sb_publishable_kYKGqGknRPqJyJemHVVNLw_jYRT_N4R',
-  center: [43.8619, 3.9047],
-  zoom: 16,
-  zoneFallback: { lat: 43.8619, lng: 3.9047, km: 3 }, // cercle de secours tant que la limite n'est pas chargee
-  limite: 'limite-claret.geojson', // contour affiche + validation des propositions
-  fallback: 'arbres.geojson',      // copie hors-ligne des arbres
-  adminDomain: '@olivemap.claret',
+// Projets : une entite (village, association, entreprise...) = une base Supabase + son territoire.
+// Le projet actif est choisi via l'URL ?projet=<id> (defaut : DEFAULT_PROJET, memorise en localStorage).
+const PROJETS = {
+  claret: {
+    id: 'claret',
+    nom: 'Claret',
+    supabaseUrl: 'https://xubbwsvgvtmzrqnkdhug.supabase.co',
+    publishableKey: 'sb_publishable_kYKGqGknRPqJyJemHVVNLw_jYRT_N4R',
+    center: [43.8619, 3.9047],
+    zoom: 16,
+    zoneFallback: { lat: 43.8619, lng: 3.9047, km: 3 }, // cercle de secours tant que la limite n'est pas chargee
+    limite: 'limite-claret.geojson', // contour affiche + validation des propositions
+    fallback: 'arbres.geojson',      // copie hors-ligne des arbres
+    adminDomain: '@olivemap.claret',
+  },
 };
+const DEFAULT_PROJET = 'claret';
+function pickProjet() {
+  const want = new URLSearchParams(location.search).get('projet');
+  const remembered = localStorage.getItem('olivemap_projet');
+  const id = (want && PROJETS[want]) ? want : ((remembered && PROJETS[remembered]) ? remembered : DEFAULT_PROJET);
+  localStorage.setItem('olivemap_projet', id);
+  return PROJETS[id];
+}
+const PROJET = pickProjet();
+// URL de l'app pour le partage, avec le projet courant si ce n'est pas le projet par defaut
+function appUrl(extra) {
+  const u = new URL(location.origin + location.pathname);
+  if (PROJET.id !== DEFAULT_PROJET) u.searchParams.set('projet', PROJET.id);
+  if (extra) Object.entries(extra).forEach(([k, v]) => u.searchParams.set(k, v));
+  return u.href;
+}
 const DEFAULT_VIEW = { center: PROJET.center, zoom: PROJET.zoom };
 const OWNER_COLORS = { mairie: '#4a8fc7', particulier: '#7fb069' };
 const OWNER_LABELS = { mairie: 'Public', particulier: 'Particulier' };
@@ -277,7 +295,7 @@ function render() {
         if (pz) loadParticipations(f.properties.id, pz, f.properties.jour);
         const sh = el.querySelector('[data-share]');
         if (sh) sh.addEventListener('click', () => {
-          const link = `${location.origin}${location.pathname}?arbre=${f.properties.id}`;
+          const link = appUrl({ arbre: f.properties.id });
           navigator.clipboard.writeText(link)
             .then(() => toast('🔗 Lien copié \u2014 colle-le pour partager cet arbre.'))
             .catch(() => toast(link, false));
@@ -430,7 +448,7 @@ function openFormAt() {
 function beginAddAt(latlng) {
   if (placingPoi) return;
   if (!inClaret(latlng.lng, latlng.lat)) {
-    toast('⚠️ Hors du territoire de Claret — les propositions sont limitées au village.', false);
+    toast('⚠️ Hors du territoire de ' + PROJET.nom + ' — les propositions sont limitées à ce territoire.', false);
     return;
   }
   pendingCoords = [latlng.lng, latlng.lat];
@@ -774,7 +792,7 @@ map.on('click', async (e) => {
   }
   if (placingPoi) {
     if (!inClaret(e.latlng.lng, e.latlng.lat)) {
-      toast(`⚠️ Hors du territoire de Claret — place le point dans la limite communale.`, false);
+      toast(`⚠️ Hors du territoire de ${PROJET.nom} — place le point dans la limite commune.`, false);
       return;
     }
     placingPoi = false;
@@ -1023,8 +1041,8 @@ async function loadJours() {
 
 
 async function shareMap() {
-  const url = location.origin + location.pathname;
-  const text = '🫒 Olivemap \u2014 la carte des oliviers de Claret pour la cueillette collective';
+  const url = appUrl();
+  const text = '🫒 Olivemap \u2014 la carte des oliviers de ' + PROJET.nom + ' pour la cueillette collective';
   if (navigator.share) {
     try { await navigator.share({ title: 'Olivmap', text, url }); } catch (e) { /* partage annulé */ }
     return;
@@ -1039,7 +1057,7 @@ function renderQr() {
   box.innerHTML = '';
   try {
     const q = qrcode(0, 'M');
-    q.addData(location.origin + location.pathname);
+    q.addData(appUrl());
     q.make();
     box.innerHTML = q.createImgTag(3, 6);
   } catch (e) {
@@ -1198,8 +1216,8 @@ document.addEventListener('click', (e) => {
 document.getElementById('btn-share').addEventListener('click', shareMap);
 
 document.getElementById('btn-share-wa').addEventListener('click', () => {
-  const url = location.origin + location.pathname;
-  const text = '🫒 Olivemap \u2014 la carte des oliviers de Claret pour la cueillette collective : ' + url;
+  const url = appUrl();
+  const text = '🫒 Olivemap \u2014 la carte des oliviers de ' + PROJET.nom + ' pour la cueillette collective : ' + url;
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 });
 
@@ -1213,9 +1231,13 @@ document.getElementById('btn-help').addEventListener('click', () => {
 });
 
 document.getElementById('btn-share-copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('🔗 Lien copié.'); }
-  catch (e) { toast(location.origin + location.pathname, false); }
+  try { await navigator.clipboard.writeText(appUrl()); toast('🔗 Lien copié.'); }
+  catch (e) { toast(appUrl(), false); }
 });
+// Nom du projet dans les textes (intro, FAQ) + titre de l'onglet
+document.querySelectorAll('[data-projet-nom]').forEach((el) => { el.textContent = PROJET.nom; });
+document.title = 'Olivemap \u2014 ' + PROJET.nom;
+
 (function () {
   const ic = document.getElementById('intro-card');
   if (!ic || localStorage.getItem('olivemap_intro') === '1') return;
