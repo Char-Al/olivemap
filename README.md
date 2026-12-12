@@ -157,6 +157,50 @@ Le bouton ❓ Aide de la barre du haut ouvre une FAQ intégrée (modal `#step-he
 
 L'app supporte plusieurs **projets** — un village, une association, une entreprise... Chaque projet a sa propre base Supabase, son territoire (limite geojson + bbox de validation, optionnels) et ses fichiers geojson. Les projets sont déclarés dans `PROJETS` (app.js) ; le projet actif est choisi via l'URL `?projet=<id>` (défaut : `claret`, mémorisé en localStorage). Les liens partagés (partage, QR, lien d'arbre) transportent le projet courant ; les textes (intro, FAQ, toasts, partage) sont dynamiques via `PROJET.nom`. Un bouton 🏘️ **Projet** dans le menu permet de basculer d'un projet à l'autre (liste dans la modal) ; il n'apparaît que si `PROJETS` contient au moins deux projets. Côté hors-ligne, le service worker ne précache plus des geojson en dur : la page lui envoie (`PRECACHE_PROJET`) les fichiers `fallback`/`limite` du projet actif.
 
+### ☁️ Créer un nouveau projet (multi-instances)
+
+Chaque projet = **une base Supabase dédiée** (approche « une instance par projet », le free tier suffit) + une entrée dans `PROJETS` (app.js). Étapes (~10 min) :
+
+**1. Base Supabase**
+
+1. Sur [supabase.com](https://supabase.com), crée un **nouveau projet** (région proche des utilisateurs, p. ex. `eu-west-3`).
+2. Ouvre son **SQL Editor** et exécute **tout** le script [`supabase.sql`](supabase.sql) — il est idempotent et crée tout : tables, RLS, fonctions, bucket photos.
+3. Récupère les deux identifiants (projet sélectionné) : **⚙️ Project Settings → Data API** →
+   - **Project URL** : `https://xxxxxxxx.supabase.co` (c'est le `supabaseUrl`),
+   - **Publishable key** : `sb_publishable_…` (publique par conception, c'est le `publishableKey`).
+4. **Admins** : comme pour Claret, crée le compte dans *Authentication → Users → Add user* (email `pseudo@ton-domaine` + mot de passe) puis insère-le dans la table :
+   ```sql
+   insert into public.admins (email) values ('ton-pseudo@ton-domaine') on conflict (email) do nothing;
+   ```
+5. **Territoire** : la policy RLS d'insertion contient une bbox Claret en dur (sections 5 et 12 de `supabase.sql`). Pour un autre territoire, ajuste les `lat between … / lng between …` ; pour un projet **sans restriction géographique**, supprime ces conditions de la policy (les propositions restent filtrées côté front).
+
+**2. Fichiers geojson**
+
+- `limite-<id>.geojson` (optionnel) : le contour affiché + zone de validation ; absents pour un projet sans limite géo (`limite: null`).
+- `arbres-<id>.geojson` : la copie de sauvegarde hors-ligne (peut contenir une liste vide : `{"type":"FeatureCollection","features":[]}`).
+- Dépose-les à la racine du dépôt (elles partent dans le déploiement Pages).
+
+**3. Enregistrement dans app.js**
+
+Ajoute une entrée dans `PROJETS` (les clés possibles sont visibles sur l'entrée `claret`) :
+
+```js
+demo: {
+  id: 'demo',                    // ce qui va dans l'URL : ?projet=demo
+  nom: 'Projet démo',            // affiché dans l'intro, la FAQ, les toasts et le titre
+  supabaseUrl: 'https://xxxxxxxx.supabase.co',
+  publishableKey: 'sb_publishable_…',
+  center: [43.8619, 3.9047],     // vue initiale
+  zoom: 16,
+  zoneFallback: { lat: 43.8619, lng: 3.9047, km: 3 }, // cercle de secours si la limite n'est pas chargée
+  limite: 'limite-demo.geojson', // ou null si pas de restriction géo
+  fallback: 'arbres-demo.geojson',
+  adminDomain: '@olivemap.demo', // suffixe des emails admins (pseudo@olivemap.demo)
+},
+```
+
+Dès que `PROJETS` contient au moins deux entrées, le bouton 🏘️ **Projet** apparaît dans le menu et permet de basculer (la page se recharge avec `?projet=<id>`).
+
 ## 🛠️ Stack
 
 HTML (`index.html`) / CSS (`styles.css`) / JS (`app.js`) vanilla + [Leaflet](https://leafletjs.com/) (CDN) + tuiles OpenStreetMap. Aucun build, aucune dépendance à installer, aucune clé API.
