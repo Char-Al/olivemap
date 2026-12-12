@@ -1138,6 +1138,7 @@ function updateJourSummary() {
     row.addEventListener('click', () => {
       dayFilter = dayFilter === Number(row.dataset.js) ? null : Number(row.dataset.js);
       render();
+      setFooterOpen(false); // un clic sur un jour replie le panneau (on veut voir la carte)
     });
   });
   const pt = c.querySelector('[data-jsp]');
@@ -1167,8 +1168,16 @@ document.addEventListener('click', (e) => {
   if (controlsEl && controlsEl.classList.contains('open') && !controlsEl.contains(e.target) && !(btnMenu && btnMenu.contains(e.target))) {
     controlsEl.classList.remove('open');
   }
-  if (appFooter && appFooter.classList.contains('open') && !appFooter.contains(e.target)) {
-    setFooterOpen(false);
+  if (appFooter && appFooter.classList.contains('open')) {
+    // contient() peut échouer si le handler de la ligne a reconstruit le HTML (élément détaché) :
+    // on teste aussi les coordonnées du clic contre le rectangle du footer
+    const t = e.target;
+    let inFooter = t && appFooter.contains(t);
+    if (!inFooter && typeof e.clientX === 'number') {
+      const r = appFooter.getBoundingClientRect();
+      inFooter = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    }
+    if (!inFooter) setFooterOpen(false);
   }
 });
 
