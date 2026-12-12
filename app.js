@@ -1,5 +1,19 @@
 /* Olivemap — application (vanilla JS + Leaflet + Supabase) */
-const DEFAULT_VIEW = { center: [43.8619, 3.9047], zoom: 16 };
+// Projet actif : une entite (village, association, entreprise...) = une base Supabase + son territoire.
+// A venir : plusieurs projets choisis via ?projet=xxx (bouton de bascule).
+const PROJET = {
+  id: 'claret',
+  nom: 'Claret',
+  supabaseUrl: 'https://xubbwsvgvtmzrqnkdhug.supabase.co',
+  publishableKey: 'sb_publishable_kYKGqGknRPqJyJemHVVNLw_jYRT_N4R',
+  center: [43.8619, 3.9047],
+  zoom: 16,
+  zoneFallback: { lat: 43.8619, lng: 3.9047, km: 3 }, // cercle de secours tant que la limite n'est pas chargee
+  limite: 'limite-claret.geojson', // contour affiche + validation des propositions
+  fallback: 'arbres.geojson',      // copie hors-ligne des arbres
+  adminDomain: '@olivemap.claret',
+};
+const DEFAULT_VIEW = { center: PROJET.center, zoom: PROJET.zoom };
 const OWNER_COLORS = { mairie: '#4a8fc7', particulier: '#7fb069' };
 const OWNER_LABELS = { mairie: 'Public', particulier: 'Particulier' };
 const POI = {
@@ -9,10 +23,10 @@ const POI = {
   accueil: { emoji: '🏠', label: 'Accueil / consignes' },
   pesee: { emoji: '⚖️', label: 'Pesée' },
 };
-const ADMIN_EMAIL_DOMAIN = '@olivemap.claret';
-const ZONE = { lat: DEFAULT_VIEW.center[0], lng: DEFAULT_VIEW.center[1], km: 3 };
-const SUPABASE_URL = 'https://xubbwsvgvtmzrqnkdhug.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_kYKGqGknRPqJyJemHVVNLw_jYRT_N4R';
+const ADMIN_EMAIL_DOMAIN = PROJET.adminDomain;
+const ZONE = { lat: PROJET.zoneFallback.lat, lng: PROJET.zoneFallback.lng, km: PROJET.zoneFallback.km };
+const SUPABASE_URL = PROJET.supabaseUrl;
+const SUPABASE_PUBLISHABLE_KEY = PROJET.publishableKey;
 let sb = null;
 try {
   if (typeof supabase !== 'undefined') sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -30,7 +44,7 @@ let zoneLayer = L.circle([ZONE.lat, ZONE.lng], {
   radius: ZONE.km * 1000,
   color: zoneStyle.color, weight: zoneStyle.weight, dashArray: zoneStyle.dashArray, fillOpacity: zoneStyle.fillOpacity,
 }).addTo(map);
-fetch('limite-claret.geojson').then((r) => r.json()).then((data) => {
+fetch(PROJET.limite).then((r) => r.json()).then((data) => {
   const f = (data.features || [])[0];
   if (!f || !f.geometry || !f.geometry.coordinates) return;
   zonePoly = f.geometry.coordinates;
@@ -337,7 +351,7 @@ async function load() {
   }
   if (!baseOk) {
     try {
-      const res = await fetch('arbres.geojson');
+      const res = await fetch(PROJET.fallback);
       const data = await res.json();
       features.push(...(data.features || []).filter((f) => f.geometry && f.geometry.type === 'Point'));
       if (sb) toast('⚠️ Base injoignable — affichage de la copie de sauvegarde (lecture seule).', false);
@@ -1593,7 +1607,7 @@ bootAdmin.finally(() => {
     if (wantedId) openTreeById(wantedId);
   });
 }).catch(() => {
-  toast('⚠️ Impossible de charger <code>arbres.geojson</code>. Vérifie le fichier.', false);
+  toast('⚠️ Impossible de charger <code>' + PROJET.fallback + '</code>. Vérifie le fichier.', false);
 });
 
 let deferredInstall = null;
