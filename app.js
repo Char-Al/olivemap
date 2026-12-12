@@ -1160,6 +1160,16 @@ if (btnMenu && controlsEl) {
 }
 setFooterOpen(localStorage.getItem('olivemap_footer') === '1');
 
+// Ferme les menus dépliants (header mobile, footer jours) quand on tape ailleurs dans l'app
+document.addEventListener('click', (e) => {
+  if (controlsEl && controlsEl.classList.contains('open') && !controlsEl.contains(e.target) && !(btnMenu && btnMenu.contains(e.target))) {
+    controlsEl.classList.remove('open');
+  }
+  if (appFooter && appFooter.classList.contains('open') && !appFooter.contains(e.target)) {
+    setFooterOpen(false);
+  }
+});
+
 document.getElementById('btn-share').addEventListener('click', shareMap);
 
 document.getElementById('btn-share-wa').addEventListener('click', () => {
