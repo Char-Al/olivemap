@@ -1151,17 +1151,19 @@ function setFooterOpen(v) {
   if (ft) ft.textContent = (v ? '\u25be' : '\u25b4') + ' Jours';
   localStorage.setItem('olivemap_footer', v ? '1' : '0');
 }
-if (appFooter) appFooter.querySelector('#footer-toggle').addEventListener('click', () => setFooterOpen(!appFooter.classList.contains('open')));
+let menusTs = 0; // horodatage du dernier toggle de menu (anti-rebond clicks parasites mobile)
+if (appFooter) appFooter.querySelector('#footer-toggle').addEventListener('click', () => { menusTs = Date.now(); setFooterOpen(!appFooter.classList.contains('open')); });
 const btnMenu = document.getElementById('btn-menu');
 const controlsEl = document.querySelector('.topbar .controls');
 if (btnMenu && controlsEl) {
-  btnMenu.addEventListener('click', () => controlsEl.classList.toggle('open'));
+  btnMenu.addEventListener('click', () => { menusTs = Date.now(); controlsEl.classList.toggle('open'); });
   controlsEl.addEventListener('click', (e) => { if (e.target.closest('.btn')) controlsEl.classList.remove('open'); });
 }
 setFooterOpen(localStorage.getItem('olivemap_footer') === '1');
 
 // Ferme les menus dépliants (header mobile, footer jours) quand on tape ailleurs dans l'app
 document.addEventListener('click', (e) => {
+  if (Date.now() - menusTs < 500) return; // click retargeté juste après un toggle (dérive du doigt / layout) : on ignore
   if (controlsEl && controlsEl.classList.contains('open') && !controlsEl.contains(e.target) && !(btnMenu && btnMenu.contains(e.target))) {
     controlsEl.classList.remove('open');
   }
