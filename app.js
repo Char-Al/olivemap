@@ -14,6 +14,18 @@ const PROJETS = {
     fallback: 'arbres.geojson',      // copie hors-ligne des arbres
     adminDomain: '@olivemap.claret',
   },
+  demo: {
+    id: 'demo',
+    nom: 'Démo',
+    supabaseUrl: 'https://npdnjebyxvzdzdrjwxgy.supabase.co',
+    publishableKey: 'sb_publishable_K0JgwV8UutUwXh_rCCBTww_pL80cR82',
+    center: [43.6112, 3.8777], // Montpellier (vue de depart, pas de restriction geo)
+    zoom: 13,
+    zoneFallback: null, // pas de zone de secours : projet sans restriction geographique
+    limite: null,       // pas de contour ni de validation geo des propositions
+    fallback: 'arbres-demo.geojson',
+    adminDomain: '@olivemap.demo',
+  },
 };
 const DEFAULT_PROJET = 'claret';
 function pickProjet() {
@@ -42,7 +54,7 @@ const POI = {
   pesee: { emoji: '⚖️', label: 'Pesée' },
 };
 const ADMIN_EMAIL_DOMAIN = PROJET.adminDomain;
-const ZONE = { lat: PROJET.zoneFallback.lat, lng: PROJET.zoneFallback.lng, km: PROJET.zoneFallback.km };
+const ZONE = PROJET.zoneFallback ? { lat: PROJET.zoneFallback.lat, lng: PROJET.zoneFallback.lng, km: PROJET.zoneFallback.km } : null;
 const SUPABASE_URL = PROJET.supabaseUrl;
 const SUPABASE_PUBLISHABLE_KEY = PROJET.publishableKey;
 let sb = null;
@@ -58,17 +70,19 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 const zoneStyle = { color: '#ffb020', weight: 3, dashArray: '10 8', fillOpacity: 0.05 };
 let zonePoly = null;
-let zoneLayer = L.circle([ZONE.lat, ZONE.lng], {
+let zoneLayer = ZONE ? L.circle([ZONE.lat, ZONE.lng], {
   radius: ZONE.km * 1000,
   color: zoneStyle.color, weight: zoneStyle.weight, dashArray: zoneStyle.dashArray, fillOpacity: zoneStyle.fillOpacity,
-}).addTo(map);
-fetch(PROJET.limite).then((r) => r.json()).then((data) => {
-  const f = (data.features || [])[0];
-  if (!f || !f.geometry || !f.geometry.coordinates) return;
-  zonePoly = f.geometry.coordinates;
-  map.removeLayer(zoneLayer);
-  zoneLayer = L.polygon(zonePoly.map((ring) => ring.map((c) => [c[1], c[0]])), zoneStyle).addTo(map);
-}).catch(() => { /* le cercle 3 km reste affiché */ });
+}).addTo(map) : null; // projet sans restriction geo : aucun contour affiche
+if (PROJET.limite) {
+  fetch(PROJET.limite).then((r) => r.json()).then((data) => {
+    const f = (data.features || [])[0];
+    if (!f || !f.geometry || !f.geometry.coordinates) return;
+    zonePoly = f.geometry.coordinates;
+    map.removeLayer(zoneLayer);
+    zoneLayer = L.polygon(zonePoly.map((ring) => ring.map((c) => [c[1], c[0]])), zoneStyle).addTo(map);
+  }).catch(() => { /* le cercle 3 km reste affiché */ });
+}
 
 function inRing(lng, lat, ring) {
   let inside = false;
@@ -80,7 +94,8 @@ function inRing(lng, lat, ring) {
 }
 
 function inClaret(lng, lat) {
-  if (!zonePoly) return map.distance([lat, lng], [ZONE.lat, ZONE.lng]) <= ZONE.km * 1000;
+  if (!PROJET.limite && !PROJET.zoneFallback) return true; // projet sans restriction geographique
+  if (!zonePoly) return ZONE ? map.distance([lat, lng], [ZONE.lat, ZONE.lng]) <= ZONE.km * 1000 : true;
   if (!inRing(lng, lat, zonePoly[0])) return false;
   for (let i = 1; i < zonePoly.length; i++) { if (inRing(lng, lat, zonePoly[i])) return false; }
   return true;
