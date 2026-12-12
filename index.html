@@ -14,7 +14,7 @@
   <title>Olivemap</title>
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=98" />
+  <link rel="stylesheet" href="styles.css?v=99" />
 </head>
 <body>
 
@@ -28,6 +28,7 @@
       <button id="btn-list" class="btn" title="Liste des arbres">📋 <span class="btn-label">Liste</span></button>
       <button id="btn-install" class="btn" title="Installer Olivemap sur ton appareil" style="display:none">📲 <span class="btn-label">Installer</span></button>
       <button id="btn-admin" class="btn" title="Espace admin">👑 <span class="btn-label">Admin</span><span id="pending-badge" class="pending-badge" style="display:none"></span></button>
+      <button id="btn-projet" class="btn" title="Changer de projet" style="display:none">🏘️ <span class="btn-label">Projet</span></button>
       <button id="btn-help" class="btn" title="Aide / FAQ">❓ <span class="btn-label">Aide</span></button>
     </div>
   </header>
@@ -163,6 +164,12 @@
         </div>
       </div>
 
+      <div class="step" id="step-projet">
+        <h2>🏘️ Changer de projet</h2>
+        <p class="hint">Choisis le projet à afficher. La page se recharge avec sa base et son territoire.</p>
+        <div class="modal-actions choice-actions" id="projet-list"></div>
+      </div>
+
       <div class="step" id="step-poi">
         <h2>📍 Point logistique</h2>
         <div class="coords-line" id="poi-coords"></div>
@@ -274,7 +281,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="app.js?v=98"></script>
+  <script src="app.js?v=99"></script>
 
 </body>
 </html>

@@ -636,7 +636,7 @@ function setFormMode(target) {
 }
 
 function showStep(name) {
-  ['form', 'choice', 'login', 'admin', 'poi', 'list', 'help'].forEach((s) => {
+  ['form', 'choice', 'login', 'admin', 'poi', 'list', 'help', 'projet'].forEach((s) => {
     document.getElementById(`step-${s}`).classList.toggle('visible', s === name);
   });
   document.getElementById('modal-overlay').classList.add('visible');
@@ -1192,6 +1192,27 @@ const controlsEl = document.querySelector('.topbar .controls');
 if (btnMenu && controlsEl) {
   btnMenu.addEventListener('click', () => { menusTs = Date.now(); controlsEl.classList.toggle('open'); });
   controlsEl.addEventListener('click', (e) => { if (e.target.closest('.btn')) controlsEl.classList.remove('open'); });
+}
+
+// Bascule de projet : bouton + liste dans la modal, visibles seulement si le registre contient plusieurs projets
+const btnProjet = document.getElementById('btn-projet');
+const projetList = document.getElementById('projet-list');
+if (btnProjet && projetList && Object.keys(PROJETS).length > 1) {
+  btnProjet.style.display = '';
+  Object.keys(PROJETS).forEach((id) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = (id === PROJET.id) ? 'primary' : 'ghost';
+    b.textContent = ((id === PROJET.id) ? '\u2705 ' : '') + PROJETS[id].nom;
+    b.addEventListener('click', () => {
+      if (id === PROJET.id) { hideModal(); return; }
+      const u = new URL(location.href);
+      u.searchParams.set('projet', id);
+      location.href = u.href;
+    });
+    projetList.appendChild(b);
+  });
+  btnProjet.addEventListener('click', () => showStep('projet'));
 }
 setFooterOpen(localStorage.getItem('olivemap_footer') === '1');
 
