@@ -1,5 +1,5 @@
 {
-  "id": "demo",
+  "id": "OliveDu93",
   "nom": "OliveDu93",
   "supabaseUrl": "https://npdnjebyxvzdzdrjwxgy.supabase.co",
   "publishableKey": "sb_publishable_K0JgwV8UutUwXh_rCCBTww_pL80cR82",
@@ -10,6 +10,6 @@
   "zoom": 13,
   "zoneFallback": null,
   "limite": null,
-  "fallback": "arbres-demo.geojson",
+  "fallback": "arbres/OliveDu93.geojson",
   "adminDomain": "@olivemap.demo"
 }

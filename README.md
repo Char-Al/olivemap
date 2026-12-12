@@ -45,7 +45,7 @@ Olivemap est installable comme une vraie application :
 Mode **hors-ligne** (service worker `sw.js`, cache `olivemap-v32`) :
 
 - l'interface (HTML/CSS/JS, Leaflet) est préchargée ;
-- la copie de sauvegarde `arbres.geojson` est mise en cache → combinée à la base de secours, la carte reste consultable sans réseau ;
+- la copie de sauvegarde `arbres/<id>.geojson` est mise en cache → combinée à la base de secours, la carte reste consultable sans réseau ;
 - les **tuiles OSM déjà visitées** restent affichées (cache limité à 400) ;
 - la base Supabase (participations, validations) exige du réseau : hors-ligne, le site bascule automatiquement sur la copie de sauvegarde.
 
@@ -87,9 +87,9 @@ Les admins peuvent ensuite **valider, modifier ou supprimer** chaque proposition
 3. Attends ~1 minute : le site est en ligne sur
    `https://char-al.github.io/olivemap/`
 
-## 💾 `arbres.geojson` : copie de sauvegarde
+## 💾 `arbres/<id>.geojson` : copie de sauvegarde
 
-Les données vivent désormais **dans la base Supabase** ; le fichier [`arbres.geojson`](arbres.geojson) est **uniquement une copie de secours** : si la base est injoignable (coupure réseau, quotas…), le site affiche automatiquement la carte depuis ce fichier (lecture seule) avec un avertissement.
+Les données vivent désormais **dans la base Supabase** ; le fichier du projet ([`arbres/claret.geojson`](arbres/claret.geojson)) est **uniquement une copie de secours** : si la base est injoignable (coupure réseau, quotas…), le site affiche automatiquement la carte depuis ce fichier (lecture seule) avec un avertissement.
 
 Structure d'une entrée :
 
@@ -177,7 +177,7 @@ Chaque projet = **une base Supabase dédiée** (approche « une instance par pro
 **2. Fichiers geojson**
 
 - `limite-<id>.geojson` (optionnel) : le contour affiché + zone de validation ; absents pour un projet sans limite géo (`limite: null`).
-- `arbres-<id>.geojson` : la copie de sauvegarde hors-ligne (peut contenir une liste vide : `{"type":"FeatureCollection","features":[]}`).
+- `arbres/<id>.geojson` : la copie de sauvegarde hors-ligne (peut contenir une liste vide : `{"type":"FeatureCollection","features":[]}`).
 - Dépose-les à la racine du dépôt (elles partent dans le déploiement Pages).
 
 **3. Enregistrement dans le dossier `projets/`**
@@ -187,7 +187,7 @@ Chaque projet = **une base Supabase dédiée** (approche « une instance par pro
 
 ```json
 {
-  "id": "demo",
+  "id": "mon-projet",
   "nom": "Projet démo",
   "supabaseUrl": "https://xxxxxxxx.supabase.co",
   "publishableKey": "sb_publishable_…",
@@ -195,7 +195,7 @@ Chaque projet = **une base Supabase dédiée** (approche « une instance par pro
   "zoom": 16,
   "zoneFallback": { "lat": 43.8619, "lng": 3.9047, "km": 3 },
   "limite": "limite-demo.geojson",
-  "fallback": "arbres-demo.geojson",
+  "fallback": "arbres/mon-projet.geojson",
   "adminDomain": "@olivemap.demo"
 }
 ```

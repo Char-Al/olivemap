@@ -2,6 +2,6 @@
   "defaut": "claret",
   "projets": {
     "claret": { "nom": "Claret" },
-    "demo": { "nom": "OliveDu93" }
+    "OliveDu93": { "nom": "OliveDu93" }
   }
 }

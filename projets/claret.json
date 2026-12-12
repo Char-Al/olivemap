@@ -14,6 +14,6 @@
     "km": 3
   },
   "limite": "limite-claret.geojson",
-  "fallback": "arbres.geojson",
+  "fallback": "arbres/claret.geojson",
   "adminDomain": "@olivemap.claret"
 }
