@@ -28,6 +28,17 @@ alter table public.arbres
   add column if not exists kids_friendly boolean not null default false,
   add column if not exists acces_pieton boolean not null default false;
 
+-- Colonnes ajoutées au fil des versions. Elles doivent exister AVANT la section 5 (RLS)
+-- car la policy « proposition publique sans date ni jour » référence la colonne jour.
+alter table public.arbres
+  add column if not exists jour smallint,
+  add column if not exists besoin_echelle boolean,
+  add column if not exists besoin_caisses boolean,
+  add column if not exists besoin_rateau boolean,
+  add column if not exists besoin_bache boolean,
+  add column if not exists ramasse boolean,
+  add column if not exists pas_cueillette boolean;
+
 -- ============================================================
 -- 2) Table des administrateurs (emails autorisés)
 -- ============================================================
