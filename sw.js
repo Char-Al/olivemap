@@ -1,15 +1,13 @@
 /* Olivemap service worker — offline shell + tuiles OSM */
-const CACHE = 'olivemap-v101';
+const CACHE = 'olivemap-v102';
 const TILES = 'olivemap-tiles';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './arbres.geojson',
-  './limite-claret.geojson',
-  './styles.css?v=100',
-  './app.js?v=100',
+  './styles.css?v=101',
+  './app.js?v=101',
   './icon.svg',
   './logo.svg',
   './icon-maskable.svg',
@@ -30,6 +28,19 @@ self.addEventListener('install', (event) => {
     await Promise.allSettled(SHELL.map((u) => c.add(u)));
     await self.skipWaiting();
   })());
+});
+
+// Pre-cache des fichiers du projet actif : la page (app.js) envoie la liste apres le boot.
+// Le sw ne peut pas lire PROJETS (config de app.js) ; les geojson ne sont donc plus dans le
+// SHELL statique — chaque projet ne met en cache que ses propres fichiers.
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'PRECACHE_PROJET' && Array.isArray(data.urls)) {
+    event.waitUntil((async () => {
+      const c = await caches.open(CACHE);
+      await Promise.allSettled(data.urls.map((u) => c.add(new URL(u, self.registration.scope).href)));
+    })());
+  }
 });
 
 self.addEventListener('activate', (event) => {

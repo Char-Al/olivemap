@@ -1694,6 +1694,12 @@ window.addEventListener('appinstalled', () => {
 }
 
 // Service worker : enregistrement (le fichier sw.js ne s'executait jamais sans cela)
+// + demande de pre-cache des geojson du projet actif (le SHELL statique du sw est neutre).
 if ('serviceWorker' in navigator) {
+  const sendProjetToSw = (sw) => {
+    if (sw) sw.postMessage({ type: 'PRECACHE_PROJET', urls: [PROJET.fallback, PROJET.limite].filter(Boolean) });
+  };
   navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (navigator.serviceWorker.controller) sendProjetToSw(navigator.serviceWorker.controller);
+  else navigator.serviceWorker.addEventListener('controllerchange', () => sendProjetToSw(navigator.serviceWorker.controller));
 }
