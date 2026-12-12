@@ -1692,3 +1692,8 @@ window.addEventListener('appinstalled', () => {
   btnInstall.style.display = 'none';
 });
 }
+
+// Service worker : enregistrement (le fichier sw.js ne s'executait jamais sans cela)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
