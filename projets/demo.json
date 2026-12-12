@@ -1,0 +1,15 @@
+{
+  "id": "demo",
+  "nom": "Démo",
+  "supabaseUrl": "https://npdnjebyxvzdzdrjwxgy.supabase.co",
+  "publishableKey": "sb_publishable_K0JgwV8UutUwXh_rCCBTww_pL80cR82",
+  "center": [
+    43.6112,
+    3.8777
+  ],
+  "zoom": 13,
+  "zoneFallback": null,
+  "limite": null,
+  "fallback": "arbres-demo.geojson",
+  "adminDomain": "@olivemap.demo"
+}

@@ -155,11 +155,11 @@ Le bouton ❓ Aide de la barre du haut ouvre une FAQ intégrée (modal `#step-he
 
 ## 🏘️ Plusieurs projets (`?projet=`)
 
-L'app supporte plusieurs **projets** — un village, une association, une entreprise... Chaque projet a sa propre base Supabase, son territoire (limite geojson + bbox de validation, optionnels) et ses fichiers geojson. Les projets sont déclarés dans `PROJETS` (`projets.js`) ; le projet actif est choisi via l'URL `?projet=<id>` (défaut : `claret`, mémorisé en localStorage). Les liens partagés (partage, QR, lien d'arbre) transportent le projet courant ; les textes (intro, FAQ, toasts, partage) sont dynamiques via `PROJET.nom`. Un bouton 🏘️ **Projet** dans le menu permet de basculer d'un projet à l'autre (liste dans la modal) ; il n'apparaît que si `PROJETS` contient au moins deux projets. Côté hors-ligne, le service worker ne précache plus des geojson en dur : la page lui envoie (`PRECACHE_PROJET`) les fichiers `fallback`/`limite` du projet actif.
+L'app supporte plusieurs **projets** — un village, une association, une entreprise... Chaque projet a sa propre base Supabase, son territoire (limite geojson + bbox de validation, optionnels) et ses fichiers geojson. Les projets sont déclarés dans le dossier [`projets/`](projets) (JSON, un fichier par projet) ; le projet actif est choisi via l'URL `?projet=<id>` (défaut : `claret`, mémorisé en localStorage). Les liens partagés (partage, QR, lien d'arbre) transportent le projet courant ; les textes (intro, FAQ, toasts, partage) sont dynamiques via `PROJET.nom`. Un bouton 🏘️ **Projet** dans le menu permet de basculer d'un projet à l'autre (liste dans la modal) ; il n'apparaît que si le dossier `projets/` contient au moins deux projets. Côté hors-ligne, le service worker ne précache plus des geojson en dur : la page lui envoie (`PRECACHE_PROJET`) les fichiers `fallback`/`limite` du projet actif.
 
 ### ☁️ Créer un nouveau projet (multi-instances)
 
-Chaque projet = **une base Supabase dédiée** (approche « une instance par projet », le free tier suffit) + une entrée dans `PROJETS` (`projets.js`). Étapes (~10 min) :
+Chaque projet = **une base Supabase dédiée** (approche « une instance par projet », le free tier suffit) + un fichier JSON dans le dossier `projets/`. Étapes (~10 min) :
 
 **1. Base Supabase**
 
@@ -180,26 +180,29 @@ Chaque projet = **une base Supabase dédiée** (approche « une instance par pro
 - `arbres-<id>.geojson` : la copie de sauvegarde hors-ligne (peut contenir une liste vide : `{"type":"FeatureCollection","features":[]}`).
 - Dépose-les à la racine du dépôt (elles partent dans le déploiement Pages).
 
-**3. Enregistrement dans app.js**
+**3. Enregistrement dans le dossier `projets/`**
 
-Ajoute une entrée dans `PROJETS` dans [`projets.js`](projets.js) (les clés possibles sont visibles sur les entrées existantes) :
+- [`projets/projets.json`](projets/projets.json) : l'**index** — le projet par défaut (`defaut`) et la liste des projets avec leur nom affiché. Ajoute simplement une ligne.
+- `projets/<id>.json` : la **config complète** du projet (mêmes clés que les fichiers existants) :
 
-```js
-demo: {
-  id: 'demo',                    // ce qui va dans l'URL : ?projet=demo
-  nom: 'Projet démo',            // affiché dans l'intro, la FAQ, les toasts et le titre
-  supabaseUrl: 'https://xxxxxxxx.supabase.co',
-  publishableKey: 'sb_publishable_…',
-  center: [43.8619, 3.9047],     // vue initiale
-  zoom: 16,
-  zoneFallback: { lat: 43.8619, lng: 3.9047, km: 3 }, // cercle de secours si la limite n'est pas chargée
-  limite: 'limite-demo.geojson', // ou null si pas de restriction géo
-  fallback: 'arbres-demo.geojson',
-  adminDomain: '@olivemap.demo', // suffixe des emails admins (pseudo@olivemap.demo)
-},
+```json
+{
+  "id": "demo",
+  "nom": "Projet démo",
+  "supabaseUrl": "https://xxxxxxxx.supabase.co",
+  "publishableKey": "sb_publishable_…",
+  "center": [43.8619, 3.9047],
+  "zoom": 16,
+  "zoneFallback": { "lat": 43.8619, "lng": 3.9047, "km": 3 },
+  "limite": "limite-demo.geojson",
+  "fallback": "arbres-demo.geojson",
+  "adminDomain": "@olivemap.demo"
+}
 ```
 
-Dès que `PROJETS` contient au moins deux entrées, le bouton 🏘️ **Projet** apparaît dans le menu et permet de basculer (la page se recharge avec `?projet=<id>`).
+(`"zoneFallback": null` et `"limite": null` pour un projet **sans restriction géographique**.)
+
+Dès que l'index `projets/projets.json` contient au moins deux projets, le bouton 🏘️ **Projet** apparaît dans le menu et permet de basculer (la page se recharge avec `?projet=<id>`).
 
 ## 🛠️ Stack
 

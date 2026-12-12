@@ -1,0 +1,7 @@
+{
+  "defaut": "claret",
+  "projets": {
+    "claret": { "nom": "Claret" },
+    "demo": { "nom": "Démo" }
+  }
+}

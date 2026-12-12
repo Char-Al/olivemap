@@ -1,0 +1,19 @@
+{
+  "id": "claret",
+  "nom": "Claret",
+  "supabaseUrl": "https://xubbwsvgvtmzrqnkdhug.supabase.co",
+  "publishableKey": "sb_publishable_kYKGqGknRPqJyJemHVVNLw_jYRT_N4R",
+  "center": [
+    43.8619,
+    3.9047
+  ],
+  "zoom": 16,
+  "zoneFallback": {
+    "lat": 43.8619,
+    "lng": 3.9047,
+    "km": 3
+  },
+  "limite": "limite-claret.geojson",
+  "fallback": "arbres.geojson",
+  "adminDomain": "@olivemap.claret"
+}

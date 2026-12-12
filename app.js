@@ -1,13 +1,18 @@
 /* Olivemap — application (vanilla JS + Leaflet + Supabase) */
-// La configuration des projets (PROJETS, DEFAULT_PROJET) vit dans projets.js, charge avant ce fichier.
-function pickProjet() {
+// Configuration des projets : dossier projets/ (projets.json = index, <id>.json = config complete).
+// Ce fichier est un module ES : le top-level await attend la config avant de demarrer l'app.
+const PROJETS_V = '?v=104';
+const PROJETS_INDEX = await (await fetch('./projets/projets.json' + PROJETS_V)).json();
+const PROJETS = PROJETS_INDEX.projets;
+const DEFAULT_PROJET = PROJETS_INDEX.defaut || 'claret';
+function pickProjetId() {
   const want = new URLSearchParams(location.search).get('projet');
   const remembered = localStorage.getItem('olivemap_projet');
-  const id = (want && PROJETS[want]) ? want : ((remembered && PROJETS[remembered]) ? remembered : DEFAULT_PROJET);
-  localStorage.setItem('olivemap_projet', id);
-  return PROJETS[id];
+  return (want && PROJETS[want]) ? want : ((remembered && PROJETS[remembered]) ? remembered : DEFAULT_PROJET);
 }
-const PROJET = pickProjet();
+const PROJET_ID = pickProjetId();
+localStorage.setItem('olivemap_projet', PROJET_ID);
+const PROJET = await (await fetch('./projets/' + PROJET_ID + '.json' + PROJETS_V)).json();
 // URL de l'app pour le partage, avec le projet courant si ce n'est pas le projet par defaut
 function appUrl(extra) {
   const u = new URL(location.origin + location.pathname);
