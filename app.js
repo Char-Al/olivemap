@@ -439,7 +439,6 @@ function openFormAt() {
 }
 
 function beginAddAt(latlng) {
-  if (placingPoi) return;
   if (!inClaret(latlng.lng, latlng.lat)) {
     toast('⚠️ Hors du territoire de ' + PROJET.nom + ' — les propositions sont limitées à ce territoire.', false);
     return;
@@ -503,17 +502,10 @@ mapEl.addEventListener('pointercancel', (e) => {
 });
 map.on('contextmenu', (e) => beginAddAt(e.latlng));
 addBadge.addEventListener('click', () => {
-  if (placingPoi) {
-    placingPoi = false;
-    addBadge.classList.remove('visible');
-    document.getElementById('map').style.cursor = '';
-    return;
-  }
   toggleAdd(false);
 });
 
 let poiMarkers = [];
-let placingPoi = false;
 
 function fillPoiType() {
   const sel = document.getElementById('p-type');
@@ -781,20 +773,6 @@ map.on('click', async (e) => {
   if (addMode) {
     toggleAdd(false);
     beginAddAt(e.latlng);
-    return;
-  }
-  if (placingPoi) {
-    if (!inClaret(e.latlng.lng, e.latlng.lat)) {
-      toast(`⚠️ Hors du territoire de ${PROJET.nom} — place le point dans la limite commune.`, false);
-      return;
-    }
-    placingPoi = false;
-    addBadge.classList.remove('visible');
-    document.getElementById('map').style.cursor = '';
-    pendingPoi = [e.latlng.lng, e.latlng.lat];
-    document.getElementById('poi-coords').textContent = `[${e.latlng.lng.toFixed(6)}, ${e.latlng.lat.toFixed(6)}]`;
-    document.getElementById('p-type').value = 'eau';
-    showStep('poi');
     return;
   }
 });
