@@ -2936,6 +2936,22 @@
   {
    "type": "Feature",
    "properties": {
+    "nom": "9 allee des glayeuls",
+    "type": "particulier",
+    "notes": "⚠️ Position à vérifier — géocodage douteux (hors Seine-Saint-Denis)",
+    "id": "d1d7c26c-0c9a-5654-b14a-a7efae60393e"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.877946,
+     43.986821
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
     "nom": "9 Avenue Daniel Falempin Stains",
     "type": "particulier",
     "id": "2970dc5b-46ab-5e12-9d00-ca582ec1c8d9"
@@ -5689,6 +5705,22 @@
   {
    "type": "Feature",
    "properties": {
+    "nom": "20 allée des glaieuls",
+    "type": "particulier",
+    "notes": "⚠️ Position à vérifier — géocodage douteux (hors Seine-Saint-Denis)",
+    "id": "eef5d591-82f5-5013-8541-b5ecfa746c16"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.877442,
+     43.988036
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
     "nom": "20 allee simon Bolivar",
     "type": "particulier",
     "id": "8b25f959-e0f6-57c3-bab3-09995526bca7"
@@ -8362,6 +8394,22 @@
   {
    "type": "Feature",
    "properties": {
+    "nom": "33 rue d'Amiens 12:20",
+    "type": "particulier",
+    "notes": "📍 33 Rue Beb Jdid, أريانة\n⚠️ Position à vérifier — géocodage douteux (hors Seine-Saint-Denis)",
+    "id": "c1257980-804a-5d9e-a740-d0813b5f374d"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.191525,
+     36.860076
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
     "nom": "33 rue d'Ermont",
     "type": "particulier",
     "notes": "📍 33 Rue d'Ermont, Saint-Denis",
@@ -9133,6 +9181,22 @@
     "coordinates": [
      2.485261,
      48.922647
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nom": "38 rue de l'étoile",
+    "type": "particulier",
+    "notes": "📍 38 Rue de l'Étoile, Saint-Ouen-du-Tilleul\n⚠️ Position à vérifier — géocodage douteux (hors Seine-Saint-Denis)",
+    "id": "7fb686e8-3d80-5766-ad2a-7033269847d6"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.951983,
+     49.29356
     ]
    }
   },
