@@ -46,6 +46,25 @@ l'importer dans la table `arbres` du projet Supabase OliveDu93.
 
    → **1035** attendu.
 
+## Import depuis un téléphone (sans ordi, sans psql)
+
+Si tu n'as pas de terminal sous la main, le dossier **`morceaux/`** contient le
+même import découpé en **13 petits fichiers autonomes** (~12 Ko chacun —
+c'est la taille d'un gros INSERT d'un coup qui faisait échouer le copier-coller
+dans le SQL Editor).
+
+Sur le téléphone :
+
+1. Ouvre le dossier `donnees/morceaux/` sur github.com.
+2. Pour chaque fichier **dans l'ordre** (`morceau-01.sql` → `morceau-13.sql`) :
+   - ouvre le fichier, bouton **Raw** (ou icône copier en haut à droite),
+   - sélectionne tout / copie,
+   - colle dans **Dashboard Supabase → SQL Editor → New query**, puis **Run**.
+3. Chaque morceau se termine par `on conflict (id) do nothing` : si un morceau
+   échoue ou est relancé, rien ne se duplique.
+
+Vérification finale : SQL Editor → `select count(*) from arbres;` → **1035**.
+
 ## Notes
 
 - **Idempotent** : le script peut être relancé sans créer de doublons
