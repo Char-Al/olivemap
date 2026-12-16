@@ -360,12 +360,15 @@ async function load() {
       }
     } catch (e) { /* base inaccessible */ }
   }
+  if (baseOk && !features.length && PROJET.fallback) {
+    baseOk = false; // base joignable mais vide : on affiche la copie de sauvegarde
+  }
   if (!baseOk) {
     try {
       const res = await fetch(PROJET.fallback);
       const data = await res.json();
       features.push(...(data.features || []).filter((f) => f.geometry && f.geometry.type === 'Point'));
-      if (sb) toast('⚠️ Base injoignable — affichage de la copie de sauvegarde (lecture seule).', false);
+      if (sb) toast('⚠️ Base vide ou injoignable — affichage de la copie de sauvegarde (lecture seule).', false);
     } catch (e) { /* aucune source disponible */ }
   }
 
