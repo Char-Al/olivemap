@@ -1703,7 +1703,12 @@ function openTreeById(id) {
   const hit = markers.find((m) => m.f && m.f.properties && m.f.properties.id === id);
   if (!hit) { toast('\u26a0\ufe0f Arbre introuvable (ou pas encore validé).', false); return; }
   const c = hit.f.geometry.coordinates;
-  map.panTo([c[1], c[0]], { animate: false });
+  const target = [c[1], c[0]];
+  // Zoom d'arrivée : on rapproche si on est trop dézoomé, on ne dézoome jamais sous le niveau actuel
+  const zoom = Math.max(map.getZoom(), 17);
+  // Durée du vol adaptée à la distance — flyTo suit un arc (léger dézoome puis zoome) quand on est loin
+  const dist = map.distance(map.getCenter(), target);
+  map.flyTo(target, zoom, { duration: Math.min(2.2, 0.6 + dist / 4000) });
   hit.marker.openPopup();
 }
 
