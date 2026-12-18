@@ -15,7 +15,7 @@
   <title>Olivemap</title>
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=108" />
+  <link rel="stylesheet" href="styles.css?v=109" />
 </head>
 <body>
 
@@ -50,6 +50,10 @@
   <div class="toast" id="toast"></div>
     <button id="btn-locate" class="map-round" title="Me localiser">📍</button>
     <button id="map-poi-toggle" class="map-pill active" title="Afficher / masquer les points logistiques">🧰 Logistique</button>
+    <div id="search-wrap">
+      <input id="search-input" type="search" placeholder="🔍 Rechercher une adresse…" autocomplete="off" spellcheck="false" />
+      <div id="search-results" hidden></div>
+    </div>
   </main>
 
   <footer id="app-footer">
@@ -282,7 +286,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script type="module" src="app.js?v=108"></script>
+  <script type="module" src="app.js?v=109"></script>
 
 </body>
 </html>

@@ -8,6 +8,7 @@ Carte interactive d'arbres avec leurs informations — 100 % statique, hébergé
 - **Interface épurée** : header (menu ☰ dépliant sur mobile), **footer dépliant** « Jours · Légende » — la carte occupe tout l'écran, rien ne la recouvre en permanence
 - **Légende toujours visible dans la barre du footer** (sans avoir à déplier) : un clic sur « Particulier » ou « Public » masque/affiche chaque type de point (les deux actifs par défaut) ; le bouton 🧺 « À ramasser » (header, menu ☰ sur mobile) isole les arbres pas encore ramassés
 - **Pilule 📍 Logistique sur la carte** (haut droite) : affiche/masque les points logistiques en un clic, synchronisée avec la ligne « Logistique » de la légende
+- **Barre de recherche d'adresse** (haut gauche de la carte) : autocomplétion [Photon](https://photon.komoot.io/) (données © OpenStreetMap), orientée sur le centre du projet — un clic sur un résultat fait voler la carte vers l'adresse avec un marqueur temporaire
 - **Proposition d'un arbre par n'importe quel visiteur** (appui long 👉 sur la carte, ou bouton ➕ « Proposer ») : le point part dans la base Supabase et attend la validation d'un admin
 - Bouton de géolocalisation
 - Responsive, fonctionne sur mobile

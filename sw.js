@@ -1,16 +1,16 @@
 /* Olivemap service worker — offline shell + tuiles OSM */
-const CACHE = 'olivemap-v111';
+const CACHE = 'olivemap-v112';
 const TILES = 'olivemap-tiles';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=108',
-  './projets/projets.json?v=108',
-  './projets/claret.json?v=108',
-  './projets/OliveDu93.json?v=108',
-  './app.js?v=108',
+  './styles.css?v=109',
+  './projets/projets.json?v=109',
+  './projets/claret.json?v=109',
+  './projets/OliveDu93.json?v=109',
+  './app.js?v=109',
   './icon.svg',
   './logo.svg',
   './icon-maskable.svg',
@@ -61,6 +61,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.hostname.endsWith('.supabase.co')) return;
   if (url.hostname === 'api.open-meteo.com') return;
+  if (url.hostname === 'photon.komoot.io') return; // recherches d'adresses : jamais mises en cache
 
   if (url.hostname.endsWith('.tile.openstreetmap.org')) {
     event.respondWith(tileStrategy(req));

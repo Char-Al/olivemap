@@ -14,6 +14,7 @@ Les composants tiers sont utilisés conformément à leurs licences respectives,
 - **Tuiles de carte** — © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), données sous [ODbL](https://opendatacommons.org/licenses/odbl/)
 - **Contour communal de Claret** — [IGN ADMIN EXPRESS](https://geoservices.ign.fr/adminexpress) via [geo.api.gouv.fr](https://geo.api.gouv.fr/), **Licence Ouverte 2.0** (Etalab)
 - **Météo** — [Open-Meteo](https://open-meteo.com/), API gratuite pour usage non-commercial, données sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Géocodage (recherche d'adresse)** — [Photon](https://photon.komoot.io/) par Komoot, service ouvert et gratuit basé sur les données © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), moteur de recherche [Lucene/Solr](https://lucene.apache.org/solr/) sous Apache 2.0
 
 ## Services (hébergement, sans code embarqué dans le dépôt)
 
