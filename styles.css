@@ -194,7 +194,10 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 #search-results .sr-main { display: block; }
 #search-results .sr-sub { display: block; color: var(--text-dim); font-size: 11px; }
 @media (max-width: 600px) {
-  #search-wrap { top: 46px; width: calc(100% - 24px); }
+  /* Sur mobile la pilule 🧰 est masquée : la ligne « Logistique » de la légende
+     (footer, synchronisée dans les deux sens) prend le relais. */
+  #map-poi-toggle { display: none; }
+  #search-wrap { top: 8px; width: calc(100% - 24px); }
 }
 .search-pin {
   font-size: 24px; line-height: 1; text-align: center;
