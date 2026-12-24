@@ -17,8 +17,12 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   background: var(--bg); color: var(--text);
   overscroll-behavior: none;
+  overflow: hidden; /* l'app est un cadre plein écran : la page ne défile jamais (header/footer toujours en place) */
 }
-body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+/* position:fixed + inset:0 : le cadre est épinglé au viewport visuel, la barre d'adresse
+   mobile qui apparaît/disparaît (surtout au retour d'un changement de projet) ne peut plus
+   décaler le header/footer ni faire grossir la carte. */
+body { position: fixed; inset: 0; display: flex; flex-direction: column; }
 
 #map-wrap { position: relative; flex: 1; min-height: 0; }
 #map {

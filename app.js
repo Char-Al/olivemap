@@ -41,6 +41,12 @@ try {
 
 const map = L.map('map', { zoomControl: false }).setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
+// Mobile : la barre d'adresse qui apparaît/disparaît (navigation, retour d'un changement
+// de projet, rotation) change la hauteur du viewport — on recalcule la taille interne de
+// la carte, sinon les tuiles/controles peuvent rester à une ancienne dimension.
+window.addEventListener('resize', () => map.invalidateSize());
+window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => map.invalidateSize());
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> \u00b7 <a href="https://leafletjs.com/">Leaflet</a> \u00b7 contour: <a href="https://geoservices.ign.fr/adminexpress">IGN</a>'
