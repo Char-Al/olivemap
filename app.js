@@ -116,11 +116,18 @@ function oliveGlyphs(prod) {
   return `<text x="17" y="21" text-anchor="middle" font-size="${S}">🫒</text>`;
 }
 
+// Cache des icônes : il n'existe que ~20 combinaisons visuelles (type × statut × ramassé ×
+// pas_cueillette × rendement), pas 1035 — on partage une seule instance de L.divIcon par état
+// au lieu d'en reconstruire une par arbre à chaque rendu (Leaflet duplique le DOM par marqueur).
+const iconCache = new Map();
 function markerIcon(props) {
   const color = OWNER_COLORS[props.type] || '#7fb069';
   const pending = props.statut === 'attente';
   const prod = Math.min(Math.max(parseInt(props.production, 10) || 1, 1), 3);
-  return L.divIcon({
+  const key = `${props.type || ''}|${pending ? 1 : 0}|${props.ramasse ? 1 : 0}|${props.pas_cueillette ? 1 : 0}|${prod}`;
+  const cached = iconCache.get(key);
+  if (cached) return cached;
+  const icon = L.divIcon({
     className: 'tree-marker',
     html: `<div class="tree-icon${pending ? ' pending' : ''}${props.ramasse ? ' done' : ''}${props.pas_cueillette ? ' no-pick' : ''}"><svg viewBox="0 0 34 46" xmlns="http://www.w3.org/2000/svg">
       <path d="M17 2C9.8 2 4 7.8 4 15c0 5.5 3.2 9.4 6.5 12.8L17 44l6.5-16.2C26.8 24.4 30 20.5 30 15 30 7.8 24.2 2 17 2z" fill="#2e3b31" stroke="${color}" stroke-width="2"/>
@@ -131,6 +138,8 @@ function markerIcon(props) {
     iconAnchor: [17, 44],
     popupAnchor: [0, -44],
   });
+  iconCache.set(key, icon);
+  return icon;
 }
 
 function productionDots(n) {

@@ -1,16 +1,16 @@
 /* Olivemap service worker — offline shell + tuiles OSM */
-const CACHE = 'olivemap-v116';
+const CACHE = 'olivemap-v117';
 const TILES = 'olivemap-tiles';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=113',
-  './projets/projets.json?v=113',
-  './projets/claret.json?v=113',
-  './projets/OliveDu93.json?v=113',
-  './app.js?v=113',
+  './styles.css?v=114',
+  './projets/projets.json?v=114',
+  './projets/claret.json?v=114',
+  './projets/OliveDu93.json?v=114',
+  './app.js?v=114',
   './icon.svg',
   './logo.svg',
   './icon-maskable.svg',
