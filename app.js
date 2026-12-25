@@ -51,18 +51,20 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', () =
 // Regroupement des arbres proches (Leaflet.markercluster) : 1000+ marqueurs restent fluides.
 // Dès le zoom 17 les arbres s'affichent tous individuellement (disableClusteringAtZoom) —
 // c'est aussi le zoom d'arrivée du vol depuis la liste, donc les popups s'ouvrent toujours.
-const clusterGroup = L.markerClusterGroup({
+const clusterGroup = (typeof L.markerClusterGroup === 'function') ? L.markerClusterGroup({
   showCoverageOnHover: false,
   maxClusterRadius: 45,
   spiderfyOnMaxZoom: true,
   disableClusteringAtZoom: 17,
   animateAddingMarkers: false,
-});
-map.addLayer(clusterGroup);
+}) : L.layerGroup(); // filet de sécurité : plugin absent (CDN bloqué) → l'app reste utilisable
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> \u00b7 <a href="https://leafletjs.com/">Leaflet</a> \u00b7 contour: <a href="https://geoservices.ign.fr/adminexpress">IGN</a>'
 }).addTo(map);
+// Important : attacher le cluster APRES la couche de tuiles — markercluster exige un
+// maxZoom fini sur la carte (throw "Map has no maxZoom specified" sinon → écran noir).
+map.addLayer(clusterGroup);
 const zoneStyle = { color: '#ffb020', weight: 3, dashArray: '10 8', fillOpacity: 0.05 };
 let zonePoly = null;
 let zoneLayer = ZONE ? L.circle([ZONE.lat, ZONE.lng], {
@@ -328,7 +330,8 @@ function render() {
     toAdd.push(marker);
   });
   // Ajout en un seul appel : des centaines de fois plus rapide que marker par marker
-  clusterGroup.addLayers(toAdd, { chunkedLoading: true });
+  if (clusterGroup.addLayers) clusterGroup.addLayers(toAdd, { chunkedLoading: true });
+  else toAdd.forEach((m) => m.addTo(clusterGroup));
   updateLegendCounts();
   updatePendingAlert();
   updateJourSummary();
@@ -1739,11 +1742,14 @@ function openTreeById(id) {
   // Durée du vol adaptée à la distance — flyTo suit un arc (léger dézoome puis zoome) quand on est loin
   const dist = map.distance(map.getCenter(), target);
   // Si l'arbre est encore dans un cluster (zoom bas), on vole puis on ouvre le popup à l'arrivée
+  // map.hasLayer : le marqueur est réellement affiché (hors cluster) ; clusterGroup.hasLayer
+  // renverrait true même quand il est regroupé, et le popup resterait alors silencieusement fermé.
   const openPop = () => {
-    if (clusterGroup.hasLayer(hit.marker)) hit.marker.openPopup();
-    else clusterGroup.zoomToShowLayer(hit.marker, () => hit.marker.openPopup());
+    if (map.hasLayer(hit.marker)) hit.marker.openPopup();
+    else if (clusterGroup.zoomToShowLayer) clusterGroup.zoomToShowLayer(hit.marker, () => hit.marker.openPopup());
+    else hit.marker.openPopup();
   };
-  if (clusterGroup.hasLayer(hit.marker)) {
+  if (map.hasLayer(hit.marker)) {
     openPop();
   } else {
     map.flyTo(target, zoom, { duration: Math.min(2.2, 0.6 + dist / 4000) });
