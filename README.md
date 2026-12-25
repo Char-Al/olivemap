@@ -207,7 +207,7 @@ Dès que l'index `projets/projets.json` contient au moins deux projets, le bouto
 
 ## 🛠️ Stack
 
-HTML (`index.html`) / CSS (`styles.css`) / JS (`app.js`) vanilla + [Leaflet](https://leafletjs.com/) (CDN) + tuiles OpenStreetMap. Aucun build, aucune dépendance à installer, aucune clé API.
+HTML (`index.html`) / CSS (`styles.css`) / JS (`app.js`) vanilla + [Leaflet](https://leafletjs.com/) et [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) (CDN) + tuiles OpenStreetMap. Aucun build, aucune dépendance à installer, aucune clé API.
 
 ## 📜 Licence
 

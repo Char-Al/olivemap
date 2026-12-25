@@ -47,6 +47,18 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
 window.addEventListener('resize', () => map.invalidateSize());
 window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => map.invalidateSize());
+
+// Regroupement des arbres proches (Leaflet.markercluster) : 1000+ marqueurs restent fluides.
+// Dès le zoom 17 les arbres s'affichent tous individuellement (disableClusteringAtZoom) —
+// c'est aussi le zoom d'arrivée du vol depuis la liste, donc les popups s'ouvrent toujours.
+const clusterGroup = L.markerClusterGroup({
+  showCoverageOnHover: false,
+  maxClusterRadius: 45,
+  spiderfyOnMaxZoom: true,
+  disableClusteringAtZoom: 17,
+  animateAddingMarkers: false,
+});
+map.addLayer(clusterGroup);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> \u00b7 <a href="https://leafletjs.com/">Leaflet</a> \u00b7 contour: <a href="https://geoservices.ign.fr/adminexpress">IGN</a>'
@@ -212,8 +224,9 @@ function visibleFeatures() {
 }
 
 function render() {
-  markers.forEach(({ marker }) => map.removeLayer(marker));
+  clusterGroup.clearLayers();
   markers = [];
+  const toAdd = [];
   const feats = visibleFeatures();
   feats.forEach((f) => {
     const marker = L.marker([f.geometry.coordinates[1], f.geometry.coordinates[0]], { icon: markerIcon(f.properties || {}) });
@@ -303,8 +316,10 @@ function render() {
     }
     marker.bindTooltip(`${((f.properties || {}).pas_cueillette ? '🚫 ' : '')}${((f.properties || {}).statut === 'attente' ? '⏳ ' : '')}${esc(f.properties.nom || 'Arbre')} ${(f.properties || {}).production ? productionDots(f.properties.production) : ''}`, { direction: 'top', offset: [0, -44] });
     markers.push({ marker, f });
-    marker.addTo(map);
+    toAdd.push(marker);
   });
+  // Ajout en un seul appel : des centaines de fois plus rapide que marker par marker
+  clusterGroup.addLayers(toAdd, { chunkedLoading: true });
   updateLegendCounts();
   updatePendingAlert();
   updateJourSummary();
@@ -1714,8 +1729,17 @@ function openTreeById(id) {
   const zoom = Math.max(map.getZoom(), 17);
   // Durée du vol adaptée à la distance — flyTo suit un arc (léger dézoome puis zoome) quand on est loin
   const dist = map.distance(map.getCenter(), target);
-  map.flyTo(target, zoom, { duration: Math.min(2.2, 0.6 + dist / 4000) });
-  hit.marker.openPopup();
+  // Si l'arbre est encore dans un cluster (zoom bas), on vole puis on ouvre le popup à l'arrivée
+  const openPop = () => {
+    if (clusterGroup.hasLayer(hit.marker)) hit.marker.openPopup();
+    else clusterGroup.zoomToShowLayer(hit.marker, () => hit.marker.openPopup());
+  };
+  if (clusterGroup.hasLayer(hit.marker)) {
+    openPop();
+  } else {
+    map.flyTo(target, zoom, { duration: Math.min(2.2, 0.6 + dist / 4000) });
+    map.once('moveend', openPop);
+  }
 }
 
 bootAdmin.finally(() => {

@@ -6,6 +6,7 @@ Les composants tiers sont utilisés conformément à leurs licences respectives,
 ## Bibliothèques (front)
 
 - **Leaflet 1.9.4** — © Volodymyr Agafonkin, licence BSD-2-Clause — [leafletjs.com](https://leafletjs.com/)
+- **Leaflet.markercluster 1.5.3** — © Dave Leaver / Smartrak, licence MIT — [github.com/Leaflet/Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster)
 - **Supabase JS v2** — © Supabase, licence MIT — [supabase.com](https://supabase.com/)
 - **qrcode-generator 1.4.4** — © Kazuhiko Arase, licence MIT — [github.com/kazuhikoarase/qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
 

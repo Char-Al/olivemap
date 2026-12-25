@@ -519,3 +519,13 @@ form>.form-details summary { cursor: pointer; user-select: none; color: var(--ac
 
 .choice-actions { display: flex; gap: 8px; }
 .choice-actions .primary, .choice-actions .ghost { flex: 1; }
+
+/* ---- Clusters d'arbres (Leaflet.markercluster) — adaptés au thème sombre ---- */
+.marker-cluster-small { background: rgba(127, 176, 105, .40); }
+.marker-cluster-small div,
+.marker-cluster-medium { background: rgba(127, 176, 105, .55); }
+.marker-cluster-medium div { background: rgba(92, 143, 74, .95); }
+.marker-cluster-large { background: rgba(224, 122, 95, .40); }
+.marker-cluster-large div { background: rgba(190, 84, 62, .95); }
+.marker-cluster div { color: #fff; font-weight: 700; }
+.marker-cluster span { color: #fff; }

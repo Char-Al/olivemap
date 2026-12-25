@@ -1,16 +1,16 @@
 /* Olivemap service worker — offline shell + tuiles OSM */
-const CACHE = 'olivemap-v115';
+const CACHE = 'olivemap-v116';
 const TILES = 'olivemap-tiles';
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=112',
-  './projets/projets.json?v=112',
-  './projets/claret.json?v=112',
-  './projets/OliveDu93.json?v=112',
-  './app.js?v=112',
+  './styles.css?v=113',
+  './projets/projets.json?v=113',
+  './projets/claret.json?v=113',
+  './projets/OliveDu93.json?v=113',
+  './app.js?v=113',
   './icon.svg',
   './logo.svg',
   './icon-maskable.svg',
@@ -21,6 +21,9 @@ const SHELL = [
   './apple-touch-icon.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
+  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css',
+  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js',
 ];
