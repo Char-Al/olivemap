@@ -23,10 +23,11 @@
 // Configuration des projets : dossier projets/ (projets.json = index, <id>.json = config complete).
 // Ce fichier est un module ES : le top-level await attend la config avant de demarrer l'app.
 // Découpage : les utilitaires purs vivent dans js/util.js (mêmes ?v= que app.js pour le cache).
-import { OWNER_COLORS, OWNER_LABELS, stateLabels, esc, productionDots, ownerBadge } from './js/util.js?v=119';
-import { markerIcon } from './js/icons.js?v=119';
+import { OWNER_COLORS, OWNER_LABELS, stateLabels, esc, productionDots, ownerBadge } from './js/util.js?v=120';
+import { markerIcon } from './js/icons.js?v=120';
+import { initAddressSearch } from './js/search.js?v=120';
 // Cache-buster des configs projets/ — à incrémenter en même temps que les refs ?v= de index.html/sw.js.
-const PROJETS_V = '?v=119';
+const PROJETS_V = '?v=120';
 const PROJETS_INDEX = await (await fetch('./projets/projets.json' + PROJETS_V)).json();
 const PROJETS = PROJETS_INDEX.projets;
 const DEFAULT_PROJET = PROJETS_INDEX.defaut || 'claret';
@@ -452,94 +453,8 @@ document.getElementById('btn-locate').addEventListener('click', () => {
 map.on('locationfound', () => toast('📍 Position trouvée.'));
 map.on('locationerror', () => toast('⚠️ Localisation impossible (autorisation refusée ?).'));
 
-// --- Recherche d'adresse (Photon / komoot, données © OpenStreetMap) ---
-const searchInput = document.getElementById('search-input');
-const searchResults = document.getElementById('search-results');
-let searchSeq = 0;
-let searchTimer = null;
-let searchMarker = null;
-
-function closeSearch() {
-  searchResults.hidden = true;
-  searchResults.innerHTML = '';
-}
-
-function clearSearchMarker() {
-  if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
-}
-
-function searchLabel(p) {
-  const main = [p.housenumber, p.street || p.name].filter(Boolean).join(' ') || p.name || p.city || 'Résultat';
-  const sub = [p.postcode, p.city || p.district, p.state, p.country].filter(Boolean).join(', ');
-  return [main, sub];
-}
-
-async function runSearch(q) {
-  const seq = ++searchSeq;
-  const u = new URL('https://photon.komoot.io/api/');
-  u.searchParams.set('q', q);
-  u.searchParams.set('lang', 'fr');
-  u.searchParams.set('limit', '6');
-  u.searchParams.set('lat', PROJET.center[0]);
-  u.searchParams.set('lon', PROJET.center[1]);
-  try {
-    const res = await fetch(u);
-    const data = await res.json();
-    if (seq !== searchSeq) return; // une requête plus récente est passée
-    searchResults.innerHTML = '';
-    const feats = (data.features || []).filter((f) => f.geometry && Array.isArray(f.geometry.coordinates));
-    if (!feats.length) {
-      searchResults.innerHTML = '<button type="button" disabled>Aucun résultat</button>';
-    } else {
-      feats.forEach((f) => {
-        const [main, sub] = searchLabel(f.properties || {});
-        const b = document.createElement('button');
-        b.type = 'button';
-        const sMain = document.createElement('span');
-        sMain.className = 'sr-main';
-        sMain.textContent = main;
-        b.appendChild(sMain);
-        if (sub) {
-          const sSub = document.createElement('span');
-          sSub.className = 'sr-sub';
-          sSub.textContent = sub;
-          b.appendChild(sSub);
-        }
-        b.addEventListener('click', () => {
-          closeSearch();
-          const [lng, lat] = f.geometry.coordinates;
-          clearSearchMarker();
-          searchMarker = L.marker([lat, lng], {
-            icon: L.divIcon({ className: 'search-pin', html: '🔎', iconSize: [24, 24], iconAnchor: [12, 22] }),
-          }).addTo(map);
-          map.flyTo([lat, lng], 16, { duration: 1.2 });
-          searchInput.blur();
-        });
-        searchResults.appendChild(b);
-      });
-    }
-    searchResults.hidden = false;
-  } catch (e) {
-    if (seq === searchSeq) {
-      searchResults.innerHTML = '<button type="button" disabled>Recherche indisponible</button>';
-      searchResults.hidden = false;
-    }
-  }
-}
-
-searchInput.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  const q = searchInput.value.trim();
-  if (q.length < 3) { closeSearch(); clearSearchMarker(); return; }
-  searchTimer = setTimeout(() => runSearch(q), 400);
-});
-searchInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeSearch(); searchInput.blur(); }
-});
-document.addEventListener('click', (e) => {
-  if (e.target && e.target.closest && e.target.closest('#search-wrap')) return;
-  closeSearch();
-});
+// Recherche d'adresse : initialisée dans js/search.js (module autonome, dépendances injectées).
+initAddressSearch({ map, center: PROJET.center });
 
 const addBadge = document.getElementById('add-badge');
 function toggleAdd(on) {
