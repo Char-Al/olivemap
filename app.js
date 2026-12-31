@@ -1,7 +1,29 @@
 /* Olivemap — application (vanilla JS + Leaflet + Supabase) */
+//
+// SOMMAIRE (les sections sont bannerees plus bas dans le fichier) :
+//   1. Configuration & projets actifs (projets/, ?projet=)
+//   2. Carte, cluster & zone
+//   3. Icônes des marqueurs
+//   4. Popup d'un arbre (contenu HTML)
+//   5. Filtrage & rendu de la carte
+//   6. Toast & chargement des données
+//   7. Interactions carte (légende, ➕, localiser, recherche d'adresse, appui long)
+//   8. Points logistiques (POI)
+//   9. Formulaire (proposition / édition d'un arbre, photo)
+//  10. Admin : état connecté & comptes
+//  11. Participations & jours de cueillette
+//  12. Menus, footer, partage & bascule de projet
+//  13. Admin : panneau, jours & feuille d'équipe
+//  14. Démarrage (boot, ouverture d'un arbre)
+//  15. Installation PWA & service worker
+
+/* ------------------------------------------------------------
+   § 1 — CONFIGURATION & PROJETS ACTIFS
+   ------------------------------------------------------------ */
 // Configuration des projets : dossier projets/ (projets.json = index, <id>.json = config complete).
 // Ce fichier est un module ES : le top-level await attend la config avant de demarrer l'app.
-const PROJETS_V = '?v=107';
+// Cache-buster des configs projets/ — à incrémenter en même temps que les refs ?v= de index.html/sw.js.
+const PROJETS_V = '?v=115';
 const PROJETS_INDEX = await (await fetch('./projets/projets.json' + PROJETS_V)).json();
 const PROJETS = PROJETS_INDEX.projets;
 const DEFAULT_PROJET = PROJETS_INDEX.defaut || 'claret';
@@ -23,6 +45,8 @@ function appUrl(extra) {
 const DEFAULT_VIEW = { center: PROJET.center, zoom: PROJET.zoom };
 const OWNER_COLORS = { mairie: '#4a8fc7', particulier: '#7fb069' };
 const OWNER_LABELS = { mairie: 'Public', particulier: 'Particulier' };
+// Échappement HTML — utilisé partout où l'on injecte une valeur dans innerHTML.
+const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 const POI = {
   eau: { emoji: '💧', label: "Point d'eau" },
   wc: { emoji: '🚻', label: 'WC' },
@@ -39,6 +63,9 @@ try {
   if (typeof supabase !== 'undefined') sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 } catch (e) { sb = null; }
 
+/* ------------------------------------------------------------
+   § 2 — CARTE, CLUSTER & ZONE
+   ------------------------------------------------------------ */
 const map = L.map('map', { zoomControl: false }).setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 // Mobile : la barre d'adresse qui apparaît/disparaît (navigation, retour d'un changement
@@ -90,7 +117,7 @@ function inRing(lng, lat, ring) {
   return inside;
 }
 
-function inClaret(lng, lat) {
+function inZone(lng, lat) {
   if (!PROJET.limite && !PROJET.zoneFallback) return true; // projet sans restriction geographique
   if (!zonePoly) return ZONE ? map.distance([lat, lng], [ZONE.lat, ZONE.lng]) <= ZONE.km * 1000 : true;
   if (!inRing(lng, lat, zonePoly[0])) return false;
@@ -98,6 +125,9 @@ function inClaret(lng, lat) {
   return true;
 }
 
+/* ------------------------------------------------------------
+   § 3 — ICÔNES DES MARQUEURS
+   ------------------------------------------------------------ */
 const stateLabels = { 'bon': 'Bon état', 'moyen': 'Moyen', 'mauvais': 'Mauvais état' };
 let markers = [];
 let addMode = false;
@@ -154,6 +184,9 @@ function ownerBadge(type) {
   return `<span class="state-badge owner-${key}">${OWNER_LABELS[key]}</span>`;
 }
 
+/* ------------------------------------------------------------
+   § 4 — POPUP D'UN ARBRE (CONTENU HTML)
+   ------------------------------------------------------------ */
 function popupHtml(props, coords) {
   const rows = [];
   const actPending = props.statut === 'attente' && isAdminUser;
@@ -217,6 +250,9 @@ function popupHtml(props, coords) {
   </div>`;
 }
 
+/* ------------------------------------------------------------
+   § 5 — FILTRAGE & RENDU DE LA CARTE
+   ------------------------------------------------------------ */
 function visibleFeatures() {
   const showM = document.getElementById('legend-mairie').classList.contains('active');
   const showP = document.getElementById('legend-particulier').classList.contains('active');
@@ -361,6 +397,9 @@ function updatePendingAlert() {
   if (lp) lp.style.display = n ? 'flex' : 'none';
 }
 
+/* ------------------------------------------------------------
+   § 6 — TOAST & CHARGEMENT DES DONNÉES
+   ------------------------------------------------------------ */
 function toast(html, autohide = true) {
   const el = document.getElementById('toast');
   el.innerHTML = html + '<button type="button" class="toast-close" title="Fermer" aria-label="Fermer">\u2715</button>';
@@ -420,6 +459,9 @@ async function load() {
   loadJourSummary();
 }
 
+/* ------------------------------------------------------------
+   § 7 — INTERACTIONS CARTE (légende, +, localiser, recherche, appui long)
+   ------------------------------------------------------------ */
 document.getElementById('legend-particulier').addEventListener('click', () => {
   document.getElementById('legend-particulier').classList.toggle('active');
   render();
@@ -564,7 +606,7 @@ function openFormAt() {
 }
 
 function beginAddAt(latlng) {
-  if (!inClaret(latlng.lng, latlng.lat)) {
+  if (!inZone(latlng.lng, latlng.lat)) {
     toast('⚠️ Hors du territoire de ' + PROJET.nom + ' — les propositions sont limitées à ce territoire.', false);
     return;
   }
@@ -630,6 +672,9 @@ addBadge.addEventListener('click', () => {
   toggleAdd(false);
 });
 
+/* ------------------------------------------------------------
+   § 8 — POINTS LOGISTIQUES (POI)
+   ------------------------------------------------------------ */
 let poiMarkers = [];
 
 function fillPoiType() {
@@ -732,6 +777,9 @@ document.getElementById('btn-poi-cancel').addEventListener('click', () => {
   hideModal();
 });
 
+/* ------------------------------------------------------------
+   § 9 — FORMULAIRE (proposition / édition, photo)
+   ------------------------------------------------------------ */
 function setFormMode(target) {
   document.getElementById('modal-title').textContent = target === 'edit' ? '✏️ Modifier l’arbre' : '🙋 Proposer un arbre';
   document.getElementById('btn-submit-form').textContent = target === 'edit' ? 'Enregistrer' : 'Envoyer la proposition';
@@ -981,6 +1029,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') hideModal();
 });
 
+/* ------------------------------------------------------------
+   § 10 — ADMIN : ÉTAT CONNECTÉ & COMPTES
+   ------------------------------------------------------------ */
 let isAdminUser = false;
 let currentEmail = null;
 
@@ -1016,7 +1067,9 @@ function adminsRow(email, removable) {
   return row;
 }
 
-const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+/* ------------------------------------------------------------
+   § 11 — PARTICIPATIONS & JOURS DE CUEILLETTE
+   ------------------------------------------------------------ */
 const APPORT_LABELS = { echelle: '🪜 échelle', caisses: '🧺 caisses', rateau: '🪮 râteau', bache: '🥅 bâche ou filet', filet: '🥅 bâche ou filet', deux: '🪜 🧺' };
 
 async function loadParticipations(id, zone, jour) {
@@ -1272,6 +1325,9 @@ function updateJourSummary() {
   const pt = c.querySelector('[data-jsp]');
   if (pt) pt.addEventListener('click', () => { joursPastOpen = !joursPastOpen; updateJourSummary(); });
 }
+/* ------------------------------------------------------------
+   § 12 — MENUS, FOOTER, PARTAGE & BASCULE DE PROJET
+   ------------------------------------------------------------ */
 const appFooter = document.getElementById('app-footer');
 function setFooterOpen(v) {
   if (!appFooter) return;
@@ -1367,6 +1423,9 @@ document.title = 'Olivemap \u2014 ' + PROJET.nom;
 
 
 
+/* ------------------------------------------------------------
+   § 13 — ADMIN : PANNEAU, JOURS & FEUILLE D'ÉQUIPE
+   ------------------------------------------------------------ */
 async function loadJourSummary() {
   if (!sb) return;
   const { data } = await sb.from('participations').select('arbre_id, nb_personnes, apporte');
@@ -1732,6 +1791,9 @@ document.getElementById('btn-refresh-admin').addEventListener('click', loadAdmin
 
 const bootAdmin = sb ? refreshAdminState() : Promise.resolve();
 
+/* ------------------------------------------------------------
+   § 14 — DÉMARRAGE (boot, ouverture d'un arbre)
+   ------------------------------------------------------------ */
 function openTreeById(id) {
   const hit = markers.find((m) => m.f && m.f.properties && m.f.properties.id === id);
   if (!hit) { toast('\u26a0\ufe0f Arbre introuvable (ou pas encore validé).', false); return; }
@@ -1766,6 +1828,9 @@ bootAdmin.finally(() => {
   toast('⚠️ Impossible de charger <code>' + PROJET.fallback + '</code>. Vérifie le fichier.', false);
 });
 
+/* ------------------------------------------------------------
+   § 15 — INSTALLATION PWA & SERVICE WORKER
+   ------------------------------------------------------------ */
 let deferredInstall = null;
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
