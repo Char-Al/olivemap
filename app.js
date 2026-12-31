@@ -22,8 +22,10 @@
    ------------------------------------------------------------ */
 // Configuration des projets : dossier projets/ (projets.json = index, <id>.json = config complete).
 // Ce fichier est un module ES : le top-level await attend la config avant de demarrer l'app.
+// Découpage : les utilitaires purs vivent dans js/util.js (mêmes ?v= que app.js pour le cache).
+import { OWNER_COLORS, OWNER_LABELS, stateLabels, esc, productionDots, ownerBadge } from './js/util.js?v=118';
 // Cache-buster des configs projets/ — à incrémenter en même temps que les refs ?v= de index.html/sw.js.
-const PROJETS_V = '?v=115';
+const PROJETS_V = '?v=118';
 const PROJETS_INDEX = await (await fetch('./projets/projets.json' + PROJETS_V)).json();
 const PROJETS = PROJETS_INDEX.projets;
 const DEFAULT_PROJET = PROJETS_INDEX.defaut || 'claret';
@@ -43,10 +45,6 @@ function appUrl(extra) {
   return u.href;
 }
 const DEFAULT_VIEW = { center: PROJET.center, zoom: PROJET.zoom };
-const OWNER_COLORS = { mairie: '#4a8fc7', particulier: '#7fb069' };
-const OWNER_LABELS = { mairie: 'Public', particulier: 'Particulier' };
-// Échappement HTML — utilisé partout où l'on injecte une valeur dans innerHTML.
-const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 const POI = {
   eau: { emoji: '💧', label: "Point d'eau" },
   wc: { emoji: '🚻', label: 'WC' },
@@ -128,7 +126,6 @@ function inZone(lng, lat) {
 /* ------------------------------------------------------------
    § 3 — ICÔNES DES MARQUEURS
    ------------------------------------------------------------ */
-const stateLabels = { 'bon': 'Bon état', 'moyen': 'Moyen', 'mauvais': 'Mauvais état' };
 let markers = [];
 let addMode = false;
 let didFitView = false;
@@ -172,16 +169,6 @@ function markerIcon(props) {
   });
   iconCache.set(key, icon);
   return icon;
-}
-
-function productionDots(n) {
-  const v = Math.min(Math.max(parseInt(n, 10) || 0, 1), 3);
-  return `<span class="prod-dots" title="Rendement : ${v}/3">${'\u25CF'.repeat(v)}${'\u25CB'.repeat(3 - v)}</span>`;
-}
-
-function ownerBadge(type) {
-  const key = type === 'mairie' ? 'mairie' : 'particulier';
-  return `<span class="state-badge owner-${key}">${OWNER_LABELS[key]}</span>`;
 }
 
 /* ------------------------------------------------------------
