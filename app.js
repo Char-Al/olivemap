@@ -270,6 +270,93 @@ function visibleFeatures() {
   });
 }
 
+// Branche les boutons d'action du popup d'un arbre (valider/rejeter une proposition,
+// éditer, ramassé, pas de cueillette, supprimer, partager, participations).
+// Appelé à la création de chaque marqueur ; le HTML du popup est construit à la volée par popupHtml().
+function wirePopupActions(marker, f) {
+  marker.on('popupopen', () => {
+    const el = marker.getPopup().getElement();
+    if (!el) return;
+    const act = async (kind) => {
+      const id = f.properties.id;
+      if (kind === 'ok') {
+        const { error } = await sb.from('arbres').update({ statut: 'valide' }).eq('id', id);
+        if (error) { toast('\u26a0\ufe0f ' + error.message, false); return; }
+        toast(`\u2705 « ${esc(f.properties.nom)} » validé \u2014 il appara\u00eet désormais pour tout le monde.`);
+      } else {
+        const { error } = await sb.from('arbres').delete().eq('id', id);
+        if (error) { toast('\u26a0\ufe0f ' + error.message, false); return; }
+        toast(`\u{1F5D1} Proposition « ${esc(f.properties.nom)} » rejetée.`);
+      }
+      marker.closePopup();
+      if (typeof loadAdminPanel === 'function' && isAdminUser) loadAdminPanel();
+      await load();
+    };
+    const ok = el.querySelector('[data-act="ok"]');
+    const no = el.querySelector('[data-act="no"]');
+    if (ok) ok.addEventListener('click', () => act('ok'));
+    if (no) no.addEventListener('click', () => act('no'));
+    const btnEdit = el.querySelector('[data-act="edit"]');
+    if (btnEdit) btnEdit.addEventListener('click', () => { marker.closePopup(); startEdit(f.properties, f.geometry.coordinates); });
+    const btnUnval = el.querySelector('[data-act="unval"]');
+    if (btnUnval) btnUnval.addEventListener('click', async () => {
+      const { error } = await sb.from('arbres').update({ statut: 'attente' }).eq('id', f.properties.id);
+      if (error) { toast('⚠️ ' + error.message, false); return; }
+      marker.closePopup();
+      toast(`⏳ « ${esc(f.properties.nom)} » remis en attente — visible des admins uniquement.`);
+      await load();
+    });
+    const btnDone = el.querySelector('[data-act="done"]');
+    if (btnDone) btnDone.addEventListener('click', async () => {
+      const v = !f.properties.ramasse;
+      const { error } = await sb.from('arbres').update({ ramasse: v }).eq('id', f.properties.id);
+      if (error) { toast('⚠️ ' + error.message, false); return; }
+      marker.closePopup();
+      toast(v ? `✅ « ${esc(f.properties.nom)} » marqué ramassé.` : `↩️ « ${esc(f.properties.nom)} » à nouveau à faire.`);
+      await load();
+      if (isAdminUser) loadAdminPanel();
+      openTreeById(f.properties.id);
+    });
+    const btnNopick = el.querySelector('[data-act="nopick"]');
+    if (btnNopick) btnNopick.addEventListener('click', async () => {
+      const { error } = await sb.from('arbres').update({ pas_cueillette: true }).eq('id', f.properties.id);
+      if (error) { toast('⚠️ ' + error.message, false); return; }
+      marker.closePopup();
+      toast(`🚫 « ${esc(f.properties.nom)} » — pas de cueillette cette année.`);
+      await load();
+      if (isAdminUser) loadAdminPanel();
+      openTreeById(f.properties.id);
+    });
+    const btnReprise = el.querySelector('[data-act="reprise"]');
+    if (btnReprise) btnReprise.addEventListener('click', async () => {
+      const { error } = await sb.from('arbres').update({ pas_cueillette: false }).eq('id', f.properties.id);
+      if (error) { toast('⚠️ ' + error.message, false); return; }
+      marker.closePopup();
+      toast(`✅ « ${esc(f.properties.nom)} » de nouveau à la cueillette.`);
+      await load();
+      if (isAdminUser) loadAdminPanel();
+      openTreeById(f.properties.id);
+    });
+    const btnDel = el.querySelector('[data-act="del"]');
+    if (btnDel) btnDel.addEventListener('click', async () => {
+      const { error } = await sb.from('arbres').delete().eq('id', f.properties.id);
+      if (error) { toast('⚠️ ' + error.message, false); return; }
+      marker.closePopup();
+      toast(`🗑 « ${esc(f.properties.nom)} » supprimé.`);
+      await load();
+    });
+    const pz = el.querySelector('[data-part]');
+    if (pz) loadParticipations(f.properties.id, pz, f.properties.jour);
+    const sh = el.querySelector('[data-share]');
+    if (sh) sh.addEventListener('click', () => {
+      const link = appUrl({ arbre: f.properties.id });
+      navigator.clipboard.writeText(link)
+        .then(() => toast('🔗 Lien copié \u2014 colle-le pour partager cet arbre.'))
+        .catch(() => toast(link, false));
+    });
+  });
+}
+
 function render() {
   clusterGroup.clearLayers();
   markers = [];
@@ -278,89 +365,7 @@ function render() {
   feats.forEach((f) => {
     const marker = L.marker([f.geometry.coordinates[1], f.geometry.coordinates[0]], { icon: markerIcon(f.properties || {}) });
     marker.bindPopup(() => popupHtml(f.properties, f.geometry.coordinates), { maxWidth: 280 });
-    if (f.properties && f.properties.id) {
-      marker.on('popupopen', () => {
-        const el = marker.getPopup().getElement();
-        if (!el) return;
-        const act = async (kind) => {
-          const id = f.properties.id;
-          if (kind === 'ok') {
-            const { error } = await sb.from('arbres').update({ statut: 'valide' }).eq('id', id);
-            if (error) { toast('\u26a0\ufe0f ' + error.message, false); return; }
-            toast(`\u2705 « ${esc(f.properties.nom)} » validé \u2014 il appara\u00eet désormais pour tout le monde.`);
-          } else {
-            const { error } = await sb.from('arbres').delete().eq('id', id);
-            if (error) { toast('\u26a0\ufe0f ' + error.message, false); return; }
-            toast(`\u{1F5D1} Proposition « ${esc(f.properties.nom)} » rejetée.`);
-          }
-          marker.closePopup();
-          if (typeof loadAdminPanel === 'function' && isAdminUser) loadAdminPanel();
-          await load();
-        };
-        const ok = el.querySelector('[data-act="ok"]');
-        const no = el.querySelector('[data-act="no"]');
-        if (ok) ok.addEventListener('click', () => act('ok'));
-        if (no) no.addEventListener('click', () => act('no'));
-        const btnEdit = el.querySelector('[data-act="edit"]');
-        if (btnEdit) btnEdit.addEventListener('click', () => { marker.closePopup(); startEdit(f.properties, f.geometry.coordinates); });
-        const btnUnval = el.querySelector('[data-act="unval"]');
-        if (btnUnval) btnUnval.addEventListener('click', async () => {
-          const { error } = await sb.from('arbres').update({ statut: 'attente' }).eq('id', f.properties.id);
-          if (error) { toast('⚠️ ' + error.message, false); return; }
-          marker.closePopup();
-          toast(`⏳ « ${esc(f.properties.nom)} » remis en attente — visible des admins uniquement.`);
-          await load();
-        });
-        const btnDone = el.querySelector('[data-act="done"]');
-        if (btnDone) btnDone.addEventListener('click', async () => {
-          const v = !f.properties.ramasse;
-          const { error } = await sb.from('arbres').update({ ramasse: v }).eq('id', f.properties.id);
-          if (error) { toast('⚠️ ' + error.message, false); return; }
-          marker.closePopup();
-          toast(v ? `✅ « ${esc(f.properties.nom)} » marqué ramassé.` : `↩️ « ${esc(f.properties.nom)} » à nouveau à faire.`);
-          await load();
-          if (isAdminUser) loadAdminPanel();
-          openTreeById(f.properties.id);
-        });
-        const btnNopick = el.querySelector('[data-act="nopick"]');
-        if (btnNopick) btnNopick.addEventListener('click', async () => {
-          const { error } = await sb.from('arbres').update({ pas_cueillette: true }).eq('id', f.properties.id);
-          if (error) { toast('⚠️ ' + error.message, false); return; }
-          marker.closePopup();
-          toast(`🚫 « ${esc(f.properties.nom)} » — pas de cueillette cette année.`);
-          await load();
-          if (isAdminUser) loadAdminPanel();
-          openTreeById(f.properties.id);
-        });
-        const btnReprise = el.querySelector('[data-act="reprise"]');
-        if (btnReprise) btnReprise.addEventListener('click', async () => {
-          const { error } = await sb.from('arbres').update({ pas_cueillette: false }).eq('id', f.properties.id);
-          if (error) { toast('⚠️ ' + error.message, false); return; }
-          marker.closePopup();
-          toast(`✅ « ${esc(f.properties.nom)} » de nouveau à la cueillette.`);
-          await load();
-          if (isAdminUser) loadAdminPanel();
-          openTreeById(f.properties.id);
-        });
-        const btnDel = el.querySelector('[data-act="del"]');
-        if (btnDel) btnDel.addEventListener('click', async () => {
-          const { error } = await sb.from('arbres').delete().eq('id', f.properties.id);
-          if (error) { toast('⚠️ ' + error.message, false); return; }
-          marker.closePopup();
-          toast(`🗑 « ${esc(f.properties.nom)} » supprimé.`);
-          await load();
-        });
-        const pz = el.querySelector('[data-part]');
-        if (pz) loadParticipations(f.properties.id, pz, f.properties.jour);
-        const sh = el.querySelector('[data-share]');
-        if (sh) sh.addEventListener('click', () => {
-          const link = appUrl({ arbre: f.properties.id });
-          navigator.clipboard.writeText(link)
-            .then(() => toast('🔗 Lien copié \u2014 colle-le pour partager cet arbre.'))
-            .catch(() => toast(link, false));
-        });
-      });
-    }
+    if (f.properties && f.properties.id) wirePopupActions(marker, f);
     marker.bindTooltip(`${((f.properties || {}).pas_cueillette ? '🚫 ' : '')}${((f.properties || {}).statut === 'attente' ? '⏳ ' : '')}${esc(f.properties.nom || 'Arbre')} ${(f.properties || {}).production ? productionDots(f.properties.production) : ''}`, { direction: 'top', offset: [0, -44] });
     markers.push({ marker, f });
     toAdd.push(marker);
